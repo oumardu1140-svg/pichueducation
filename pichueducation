@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pichueducation — École numérique 5e/6e primaire (FWB)</title>
+  <link id="faviconLink" rel="icon" href="logo officielle pichueducation.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pichu-logo-url: url('logo officielle pichueducation.jpg');
+    }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .msforms-canvas {
+      background:
+        radial-gradient(circle at 0% 0%, rgba(167, 139, 250, 0.22), transparent 42%),
+        radial-gradient(circle at 100% 100%, rgba(196, 181, 253, 0.26), transparent 45%),
+        linear-gradient(135deg, #f5f3ff 0%, #ede9fe 55%, #e0e7ff 100%);
+    }
+    .pichu-watermark {
+      position: relative;
+      overflow: hidden;
+    }
+    .pichu-watermark::after {
+      content: "";
+      position: absolute;
+      right: -18px;
+      bottom: -18px;
+      width: 140px;
+      height: 140px;
+      background-image: var(--pichu-logo-url);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+    .print-sheet { display: none; }
+    @media print {
+      body { background: #fff !important; }
+      header, #toastBox, #recoveryBanner, .no-print, .tab-panel, #emailModal, #accessModal { display: none !important; }
+      .print-sheet.active-print { display: block !important; }
+      .pichu-watermark::after { opacity: 0.08; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- En-tête principal avec barre d'onglets toujours visible -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="switchTab('accueil')" class="flex items-center gap-3 text-left min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center overflow-hidden shrink-0">
+            <img
+              src="logo officielle pichueducation.jpg"
+              alt="Logo Pichueducation"
+              class="w-full h-full object-contain"
+              onerror="applyLogoFallback(this)"
+            />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-base sm:text-lg tracking-tight text-slate-900">pichueducation</span>
+              <span id="headerCycleBadge" class="rounded-full bg-blue-900 text-white text-[10px] font-bold px-2 py-0.5">5e primaire FWB</span>
+            </div>
+            <div class="text-[11px] text-slate-500 truncate">Portail FWB • État v10 • PIN Admin 2202</div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openAccessModal()" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 text-xs font-extrabold">
+            🔑 Code
+          </button>
+          <button type="button" onclick="switchTab('admin')" class="relative rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 text-xs font-bold">
+            Admin
+            <span id="adminNotifBadge" class="hidden ml-1 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] px-1.5 py-0.2">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre d'onglets complète et responsive -->
+      <nav id="mainNav" aria-label="Navigation principale" class="flex items-center gap-1.5 flex-wrap pb-0.5"></nav>
+    </div>
+  </header>
+
+  <!-- Bannière de récupération / réinitialisation du cache -->
+  <div id="recoveryBanner" class="hidden max-w-7xl w-full mx-auto px-4 pt-3">
+    <div class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3">
+      <div id="recoveryText">Récupération automatique du cache local activée.</div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="resetCacheV10()" class="rounded-lg bg-amber-900 text-white font-semibold px-3 py-1.5 text-xs hover:bg-amber-800">
+          Réinitialiser le cache v10
+        </button>
+        <button type="button" onclick="document.getElementById('recoveryBanner').classList.add('hidden')" class="text-xs underline font-semibold">
+          Masquer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="max-w-7xl w-full mx-auto px-4 pt-3">
+    <div id="toastBox" class="hidden rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3">
+      <span id="toastText"></span>
+      <button type="button" onclick="hideToast()" class="text-xs underline opacity-75 hover:opacity-100">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <!-- 1. ACCUEIL -->
+    <section id="tab-accueil" class="tab-panel active space-y-6">
+      <div class="pichu-watermark rounded-3xl bg-gradient-to-br from-blue-950 via-blue-800 to-amber-500 text-white p-6 sm:p-10 shadow-sm">
+        <div class="max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold">
+            <img src="logo officielle pichueducation.jpg" alt="Pichu" class="w-5 h-5 rounded-full object-cover bg-white" onerror="applyLogoFallback(this)" />
+            <span>Fédération Wallonie-Bruxelles • Double portail 5e / 6e primaire</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight">
+            Pichueducation : pilotage scolaire, évaluations &amp; CEB.
+          </h1>
+          <p class="text-white/90 text-sm sm:text-base leading-relaxed">
+            Verrou de décision le <strong>6 juillet</strong>, ouverture du portail <strong>6e primaire (Nouvelle aventure)</strong> le <strong>10 juillet</strong> (à partir de 2027), bulletins des <strong>6 matières FWB</strong> en moyennes, brouillon d'évaluation avec anti-triche <strong>Pichu Guide</strong>, devoirs anti-IA et <strong>Inspecteur Pichu</strong>.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button type="button" onclick="switchTab('inscription')" class="rounded-xl bg-white text-blue-950 font-bold px-5 py-2.5 text-sm hover:bg-blue-50">
+              Connexion / Inscription
+            </button>
+            <button type="button" onclick="switchTab('evaluations')" class="rounded-xl bg-amber-400 text-slate-950 font-bold px-5 py-2.5 text-sm hover:bg-amber-300">
+              📝 Lancer une évaluation
+            </button>
+            <button type="button" onclick="switchTab('synthese')" class="rounded-xl bg-white/15 border border-white/30 text-white font-semibold px-5 py-2.5 text-sm hover:bg-white/25">
+              ✨ Synthèse Pichu Guide
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="portal6eBanner" class="hidden pichu-watermark rounded-2xl border-2 border-indigo-300 bg-indigo-50 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-extrabold uppercase tracking-wide text-indigo-700">Nouvelle aventure — Portail 6e primaire actif</div>
+          <div id="portal6eSummary" class="text-sm font-semibold text-slate-900"></div>
+        </div>
+        <button type="button" onclick="switchTab('portail6e')" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 text-sm">
+          Ouvrir le portail 6e &amp; CEB
+        </button>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-5">
+          <div class="text-2xl mb-2">📚</div>
+          <h2 class="font-bold text-slate-900">Bulletins 6 matières</h2>
+          <p class="text-sm text-slate-600 mt-1">Moyennes par matière sur 3 périodes + Bilan final, calcul Pichu Guide.</p>
+        </div>
+        <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-5">
+          <div class="text-2xl mb-2">📘</div>
+          <h2 class="font-bold text-slate-900">Devoirs &amp; Anti-IA</h2>
+          <p class="text-sm text-slate-600 mt-1">Détection IA Pichu Guide, alerte auto, sanctions &amp; choix Coté/Non coté.</p>
+        </div>
+        <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-5">
+          <div class="text-2xl mb-2">🕵️</div>
+          <h2 class="font-bold text-slate-900">Inspecteur Pichu</h2>
+          <p class="text-sm text-slate-600 mt-1">Commentaires officiels, décision de fin d'année &amp; double autorisation.</p>
+        </div>
+        <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-5">
+          <div class="text-2xl mb-2">🎓</div>
+          <h2 class="font-bold text-slate-900">Portail 6e &amp; CEB</h2>
+          <p class="text-sm text-slate-600 mt-1">Décisions AOA, AOB, AOC ou Non obtenu dès le 10 juillet (dès 2027).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CONNEXION / INSCRIPTION -->
+    <section id="tab-inscription" class="tab-panel space-y-6">
+      <div class="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-950 font-semibold flex items-center gap-3">
+        <img src="logo officielle pichueducation.jpg" alt="Pichu" class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 shrink-0" onerror="applyLogoFallback(this)" />
+        <span>⚠️ Confidentialité : ton code <strong>PICHU-XXXX</strong> est personnel. Ne le partage qu'à ton <strong>tuteur légal</strong> et à l'<strong>Admin</strong>.</span>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+          <h2 class="text-xl font-extrabold text-slate-900">Connexion élève / parent</h2>
+          <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
+            <input id="loginIdInput" type="text" required placeholder="Identifiant ou e-mail (ex: eleve_demo)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <input id="loginCodeInput" type="text" required placeholder="Code d'accès (ex: PICHU-1042)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono" />
+            <button type="submit" class="w-full rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 text-sm">Se connecter</button>
+          </form>
+        </div>
+        <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+          <h2 class="text-xl font-extrabold text-slate-900">Demande d'inscription</h2>
+          <form onsubmit="handleRegisterStudent(event)" class="space-y-3">
+            <input id="regUsername" type="text" required placeholder="Nom d'utilisateur élève" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <div class="grid sm:grid-cols-2 gap-3">
+              <input id="regEmail" type="email" required placeholder="E-mail élève" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+              <input id="regGuardianEmail" type="email" placeholder="E-mail tuteur légal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-2.5 text-sm">Envoyer la demande</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PICHU GUIDE -->
+    <section id="tab-guide" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="logo officielle pichueducation.jpg" alt="Pichu Guide" class="w-12 h-12 rounded-xl object-contain border border-slate-200 p-1" onerror="applyLogoFallback(this)" />
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Pichu Guide &amp; Journal de classe</h2>
+              <p class="text-xs text-slate-500">Évaluation la plus proche présélectionnée, flashcards, mini-jeu &amp; convocations automatiques.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="pichuGuideAutoComputeBulletin()" class="rounded-xl bg-emerald-600 text-white font-semibold px-4 py-2 text-xs">
+              ⚡ Calculer moyennes &amp; bilan
+            </button>
+            <button type="button" onclick="switchTab('synthese')" class="rounded-xl bg-indigo-700 text-white font-semibold px-4 py-2 text-xs">
+              ✨ Ouvrir Synthèse
+            </button>
+          </div>
+        </div>
+
+        <div id="guideNearestBanner" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs sm:text-sm text-emerald-950 font-semibold"></div>
+
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="font-bold text-slate-900">📇 Flashcards</div>
+            <div id="flashcardBox" class="rounded-xl bg-white border border-slate-200 p-4 text-sm font-medium text-slate-800 min-h-[92px] flex items-center justify-center text-center"></div>
+            <button type="button" onclick="nextFlashcard()" class="w-full rounded-xl bg-blue-900 text-white text-xs font-semibold py-2">Carte suivante</button>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="font-bold text-slate-900">🎮 Mini-jeu FWB</div>
+            <div id="miniGameQuestion" class="text-sm text-slate-700"></div>
+            <div id="miniGameOptions" class="space-y-1.5"></div>
+            <div id="miniGameFeedback" class="text-xs font-semibold text-emerald-700"></div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="font-bold text-slate-900">🗓️ Journal de classe &amp; Convocation</div>
+            <div id="journalList" class="space-y-2 max-h-44 overflow-y-auto"></div>
+            <button type="button" onclick="summonDetentionFromGuide()" class="w-full rounded-xl bg-orange-600 text-white text-xs font-bold py-2">
+              Convocation retenue auto
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SYNTHÈSE -->
+    <section id="tab-synthese" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="logo officielle pichueducation.jpg" alt="Synthèse" class="w-12 h-12 rounded-xl object-contain border border-slate-200 p-1" onerror="applyLogoFallback(this)" />
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Synthèse Pichu Guide</h2>
+              <p class="text-xs text-slate-500">Présélection automatique de l'évaluation la plus proche + choix manuel.</p>
+            </div>
+          </div>
+          <span id="nearestEvalBadge" class="rounded-full bg-emerald-100 text-emerald-900 px-3 py-1 text-xs font-bold"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="syntheseEvalSelect" onchange="renderSynthese()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium flex-1 min-w-[240px]"></select>
+          <button type="button" onclick="generateSyntheseNotes()" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-2 text-sm">
+            Générer la synthèse
+          </button>
+        </div>
+
+        <div id="syntheseOutput" class="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 space-y-3 text-sm text-slate-800"></div>
+      </div>
+    </section>
+
+    <!-- 5. DEVOIRS (ANTI-IA + COTÉ / NON COTÉ) -->
+    <section id="tab-devoirs" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="logo officielle pichueducation.jpg" alt="Devoirs" class="w-12 h-12 rounded-xl object-contain border border-slate-200 p-1" onerror="applyLogoFallback(this)" />
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Devoirs &amp; Analyse Anti-IA Pichu Guide</h2>
+              <p class="text-xs text-slate-500">Remise élève, détection IA automatique, sanctions graduées &amp; décision Coté / Non coté.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="devoirsStudentSelect" onchange="renderDevoirs()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select>
+            <span id="devoirsTeacherBadge" class="rounded-full bg-slate-100 text-slate-700 px-3 py-1 text-xs font-bold"></span>
+          </div>
+        </div>
+
+        <form onsubmit="handleAssignHomework(event)" class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="hwTitleInput" type="text" required placeholder="Titre du devoir" class="rounded-xl border bg-white px-3 py-2 text-sm" />
+          <select id="hwSubjectInput" class="rounded-xl border bg-white px-3 py-2 text-sm"></select>
+          <input id="hwDueDateInput" type="date" required class="rounded-xl border bg-white px-3 py-2 text-sm" />
+          <button type="submit" class="rounded-xl bg-blue-900 text-white font-bold px-4 py-2 text-sm">+ Donner le devoir</button>
+          <input id="hwInstructionsInput" type="text" required placeholder="Consignes du devoir..." class="sm:col-span-2 lg:col-span-3 rounded-xl border bg-white px-3 py-2 text-sm" />
+          <div id="hwAssignStudentsBox" class="flex flex-wrap items-center gap-2 text-xs font-semibold"></div>
+        </form>
+
+        <div id="homeworkList" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- 6. ÉVALUATIONS (PICHU FORMS + BROUILLON + ANTI-TRICHE) -->
+    <section id="tab-evaluations" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="logo officielle pichueducation.jpg" alt="Pichu Forms" class="w-11 h-11 rounded-xl object-contain border border-slate-200 bg-white p-0.5" onerror="applyLogoFallback(this)" />
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Évaluations Pichu Forms</h2>
+              <p class="text-xs text-slate-600">Brouillon auto-sauvegardé + surveillance anti-triche Pichu Guide.</p>
+            </div>
+          </div>
+          <select id="evalStudentSelect" onchange="loadDraftForActiveEval()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium"></select>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-5">
+          <div id="evaluationsList" class="lg:col-span-2 space-y-4"></div>
+
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-amber-950 text-sm">✏️ Brouillon (auto-sauvegardé)</h3>
+                <span id="draftSaveStatus" class="text-[11px] font-semibold text-amber-800">Prêt</span>
+              </div>
+              <textarea id="evalDraftTextarea" rows="8" oninput="saveEvalDraft()" placeholder="Notes de calcul, schémas, idées..." class="w-full rounded-xl border border-amber-300 bg-white p-3 text-xs"></textarea>
+            </div>
+
+            <div class="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 space-y-2 text-xs">
+              <div class="flex items-center gap-2 font-extrabold text-rose-950">
+                <img src="logo officielle pichueducation.jpg" alt="Pichu" class="w-5 h-5 object-contain" onerror="applyLogoFallback(this)" />
+                <span>🛡️ Anti-triche Pichu Guide</span>
+              </div>
+              <p class="text-rose-900">Toute sortie de l'onglet ou perte de focus pendant l'évaluation alerte l'Admin et propose une sanction calibrée.</p>
+              <div id="antiCheatAlertCount" class="font-bold text-rose-950">Alertes session : 0</div>
+              <button type="button" onclick="triggerAntiCheatAlert('Simulation manuelle de sortie d’onglet')" class="w-full rounded-xl bg-rose-700 text-white font-bold py-2 text-xs">
+                Simuler alerte anti-triche
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BULLETINS (6 MATIÈRES FWB EN MOYENNES) -->
+    <section id="tab-bulletins" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="logo officielle pichueducation.jpg" alt="Logo" class="w-12 h-12 rounded-xl object-contain border border-slate-200 p-0.5" onerror="applyLogoFallback(this)" />
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Bulletins scolaires — 6 matières FWB</h2>
+              <p class="text-xs text-slate-500">Strictement les moyennes par matière sur Période 1, Période 2, Période 3 et Bilan final.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="bulletinViewStudentSelect" onchange="renderBulletinsTab()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select>
+            <select id="bulletinViewPeriodSelect" onchange="renderBulletinsTab()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+              <option value="Période 1">Période 1</option>
+              <option value="Période 2">Période 2</option>
+              <option value="Période 3">Période 3</option>
+              <option value="Bilan final">Bilan final</option>
+            </select>
+            <button type="button" onclick="pichuGuideAutoComputeBulletin()" class="rounded-xl bg-emerald-600 text-white font-bold px-3 py-2 text-xs">⚡ Calcul Pichu Guide</button>
+            <button type="button" onclick="printBulletinSheet()" class="rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold px-4 py-2 text-sm">🖨️ Imprimer</button>
+          </div>
+        </div>
+        <div id="bulletinSubjectsTableWrap" class="overflow-x-auto"></div>
+        <div id="bulletinSummaryComment" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800"></div>
+      </div>
+    </section>
+
+    <!-- 8. HISTORIQUE DES ÉVALUATIONS -->
+    <section id="tab-historique" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl font-extrabold text-slate-900">Historique des évaluations</h2>
+          <div class="flex flex-wrap gap-2">
+            <select id="historyStudentFilter" onchange="renderHistoryTab()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select>
+            <select id="historySubjectFilter" onchange="renderHistoryTab()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select>
+          </div>
+        </div>
+        <div id="historyList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 9. VIE DE CLASSE & DISCIPLINE / PARENTS -->
+    <section id="tab-vieclasse" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="logo officielle pichueducation.jpg" alt="Logo" class="w-12 h-12 rounded-xl object-contain border border-slate-200 p-0.5" onerror="applyLogoFallback(this)" />
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Vie de classe, Discipline &amp; Courriels</h2>
+              <p class="text-xs text-slate-500">Retards, retenues, exclusions IA, annonces d'évaluation, courriels reçus &amp; fiches imprimables.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="parentStudentSelect" onchange="renderVieClasse()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select>
+            <button type="button" onclick="printDisciplineSheet('retard')" class="rounded-xl bg-amber-400 text-slate-950 font-bold px-3 py-2 text-xs">🖨️ Fiche retard</button>
+            <button type="button" onclick="printDisciplineSheet('retenue')" class="rounded-xl bg-orange-500 text-white font-bold px-3 py-2 text-xs">🖨️ Fiche retenue</button>
+            <button type="button" onclick="printDisciplineSheet('exclusion')" class="rounded-xl bg-rose-700 text-white font-bold px-3 py-2 text-xs">🖨️ Fiche exclusion</button>
+          </div>
+        </div>
+
+        <div id="parentAuthorizationNotice" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs sm:text-sm text-emerald-950"></div>
+
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 space-y-2.5">
+            <h3 class="font-extrabold text-blue-950 text-sm">✉️ Courriels &amp; annonces d'évaluation</h3>
+            <div id="parentEmailsList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+          </div>
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 space-y-2.5">
+            <h3 class="font-extrabold text-amber-950 text-sm">🔔 Rappels ciblés &amp; Discipline</h3>
+            <div id="parentRemindersList" class="space-y-2 max-h-36 overflow-y-auto"></div>
+            <div id="parentDisciplineBox" class="rounded-xl bg-white border p-3 text-xs space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-2">
+          <h3 class="font-extrabold text-slate-900 text-sm">💬 Messagerie</h3>
+          <div id="parentMessagesList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
+          <form onsubmit="sendParentMessage(event)" class="flex gap-2">
+            <input id="parentMsgInput" type="text" placeholder="Écrire un message..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <button type="submit" class="rounded-xl bg-slate-900 text-white font-semibold px-4 py-2 text-xs">Envoyer</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. INSPECTEUR PICHU -->
+    <section id="tab-inspecteur" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-indigo-200 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="logo officielle pichueducation.jpg" alt="Inspecteur Pichu" class="w-12 h-12 rounded-xl object-contain border border-indigo-200 p-1" onerror="applyLogoFallback(this)" />
+            <div>
+              <h2 class="text-2xl font-extrabold text-indigo-950">Inspecteur Pichu — Décision de fin d'année</h2>
+              <p class="text-xs text-slate-600">Commentaires professeur &amp; inspecteur, motif, date de notification &amp; double autorisation pour le portail 6e.</p>
+            </div>
+          </div>
+          <select id="inspectorStudentSelect" onchange="renderInspectorSection()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select>
+        </div>
+
+        <div id="inspectorSubjectMatrix" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-slate-700">Commentaire professeur</label>
+            <textarea id="inspectorTeacherComment" rows="4" class="w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-indigo-950">Commentaire officiel Inspecteur Pichu</label>
+              <button type="button" onclick="inspectorDraftComment()" class="rounded-lg bg-indigo-100 text-indigo-900 font-bold px-2.5 py-1 text-xs">Rédiger auto</button>
+            </div>
+            <textarea id="inspectorOfficialComment" rows="4" class="w-full rounded-xl border border-indigo-300 p-3 text-sm"></textarea>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-3">
+          <select id="inspectorDecisionSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="AOA">AOA — Passage automatique</option>
+            <option value="AOB">AOB — Passage avec remédiation</option>
+            <option value="AOC">AOC — Ajournement / Révision</option>
+            <option value="Non obtenu">Non obtenu</option>
+          </select>
+          <input id="inspectorReasonInput" type="text" placeholder="Raison de la décision..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input id="inspectorNotifyDateInput" type="date" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+          <div class="flex flex-wrap gap-4 text-xs font-bold text-emerald-950">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="authAdminCheck" type="checkbox" />
+              Autorisation Admin (PIN 2202)
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="authInspectorCheck" type="checkbox" />
+              Autorisation Inspecteur Pichu
+            </label>
+          </div>
+          <button type="button" onclick="saveInspectorDecision()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-5 py-2.5 text-sm">
+            Enregistrer &amp; programmer la notification
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. PORTAIL 6E (CEB) -->
+    <section id="tab-portail6e" class="tab-panel space-y-6">
+      <div class="pichu-watermark rounded-2xl bg-white border border-indigo-200 p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="logo officielle pichueducation.jpg" alt="Pichu 6e" class="w-12 h-12 rounded-xl object-contain border border-indigo-200 p-1" onerror="applyLogoFallback(this)" />
+            <div>
+              <h2 class="text-2xl font-extrabold text-indigo-950">Portail 6e primaire — Nouvelle aventure (CEB)</h2>
+              <p class="text-xs text-slate-600">Ouvert chaque 10 juillet à partir de 2027 (ou via simulation Admin).</p>
+            </div>
+          </div>
+          <button type="button" onclick="printCebSheet()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 text-sm">
+            🖨️ Imprimer la fiche CEB
+          </button>
+        </div>
+        <div id="portal6eGateNotice" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"></div>
+        <div id="portal6eDecisionCard" class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 12. ADMIN -->
+    <section id="tab-admin" class="tab-panel space-y-6">
+      <div id="adminLockCard" class="max-w-md rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <img src="logo officielle pichueducation.jpg" alt="Admin" class="w-10 h-10 rounded-xl object-contain border border-slate-200 p-0.5" onerror="applyLogoFallback(this)" />
+          <h2 class="text-xl font-extrabold text-slate-900">Connexion Admin</h2>
+        </div>
+        <p class="text-sm text-slate-600">Code PIN administrateur : <strong>2202</strong>.</p>
+        <input id="adminPinInput" type="password" placeholder="PIN Admin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <button type="button" onclick="unlockAdmin()" class="rounded-xl bg-slate-900 text-white font-semibold px-5 py-2.5 text-sm hover:bg-slate-800">
+          Déverrouiller Admin
+        </button>
+      </div>
+
+      <div id="adminDashboard" class="hidden space-y-6">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Tableau de bord Admin</h2>
+            <p class="text-xs text-slate-500">Clé : <code class="font-mono">pichueducation_state_v10</code> • <span id="lastUpdatedLabel"></span></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="markAllAdminNotificationsRead()" class="rounded-xl bg-emerald-600 text-white px-3.5 py-2 text-xs font-bold">Tout marquer comme lu</button>
+            <button type="button" onclick="resetCacheV10()" class="rounded-xl bg-slate-200 text-slate-900 px-3.5 py-2 text-xs font-bold">Reset cache</button>
+          </div>
+        </div>
+
+        <div class="pichu-watermark rounded-2xl bg-white border border-indigo-200 p-5 space-y-3">
+          <h3 class="text-base font-extrabold text-indigo-950">🔔 Notifications automatiques (Évaluations &amp; Anti-triche Pichu Guide)</h3>
+          <div id="adminNotificationsList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="switchAdminSection('general')" class="rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-bold">Inscriptions &amp; Comptes</button>
+          <button type="button" onclick="switchAdminSection('bulletins')" class="rounded-xl bg-white border border-slate-300 text-slate-800 px-4 py-2 text-xs font-bold">Bulletins (6 matières)</button>
+          <button type="button" onclick="switchAdminSection('forms')" class="rounded-xl bg-white border border-slate-300 text-slate-800 px-4 py-2 text-xs font-bold">Pichu Forms</button>
+          <button type="button" onclick="switchAdminSection('rappels')" class="rounded-xl bg-amber-400 text-slate-950 px-4 py-2 text-xs font-extrabold">🔔 Rappel évaluation</button>
+          <button type="button" onclick="switchAdminSection('anticheat')" class="rounded-xl bg-rose-600 text-white px-4 py-2 text-xs font-extrabold">🛡️ Anti-triche Pichu Guide</button>
+          <button type="button" onclick="switchAdminSection('discipline')" class="rounded-xl bg-white border border-slate-300 text-slate-800 px-4 py-2 text-xs font-bold">Retards &amp; Exclusions IA</button>
+          <button type="button" onclick="switchAdminSection('cycle6e')" class="rounded-xl bg-white border border-slate-300 text-slate-800 px-4 py-2 text-xs font-bold">6 juillet &amp; Portail 6e (CEB)</button>
+          <button type="button" onclick="switchAdminSection('outbox')" class="rounded-xl bg-white border border-slate-300 text-slate-800 px-4 py-2 text-xs font-bold">✉️ Outbox</button>
+        </div>
+
+        <div id="admin-sec-general" class="admin-sec rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-amber-950">File d'attente des inscriptions</h3>
+          <div id="pendingRegistrationsList" class="space-y-2"></div>
+          <h3 class="text-lg font-bold pt-2">Comptes élèves</h3>
+          <div id="adminStudentsList" class="space-y-2 text-sm"></div>
+        </div>
+
+        <div id="admin-sec-bulletins" class="admin-sec hidden rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <select id="bulletinStudentSelect" onchange="renderAdminBulletins()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
+            <select id="bulletinPeriodSelect" onchange="renderAdminBulletins()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
+              <option value="Période 1">Période 1</option>
+              <option value="Période 2">Période 2</option>
+              <option value="Période 3">Période 3</option>
+              <option value="Bilan final">Bilan final</option>
+            </select>
+            <input id="bulletinReleaseDateInput" type="date" onchange="saveBulletinMeta()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+          <form onsubmit="handleAddGrade(event)" class="grid sm:grid-cols-4 gap-3 rounded-xl border p-4">
+            <select id="gradeSubjectInput" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+            <input id="gradeTitleInput" type="text" required placeholder="Titre évaluation" class="rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <div class="flex gap-2">
+              <input id="gradeScoreInput" type="number" step="0.5" min="0" required placeholder="Note" class="w-1/2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              <input id="gradeMaxInput" type="number" min="1" value="20" required class="w-1/2 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="rounded-xl bg-emerald-600 text-white font-bold px-4 py-2 text-sm">+ Ajouter</button>
+          </form>
+          <div id="adminBulletinGradesList" class="space-y-2"></div>
+        </div>
+
+        <div id="admin-sec-forms" class="admin-sec hidden rounded-3xl border border-purple-200 msforms-canvas p-5 space-y-4">
+          <div class="bg-[#5b5fc7] text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <input id="msfTitleInput" type="text" value="Évaluation FWB" oninput="state.msfDraft.title=this.value;saveState();" class="bg-transparent font-bold text-lg text-white focus:outline-none" />
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button type="button" onclick="generatePdfFallbackQuiz()" class="rounded-lg bg-amber-300 text-slate-950 font-bold px-3 py-1.5">📄 PDF -> Quiz</button>
+              <button type="button" onclick="toggleFormsQr()" class="rounded-lg bg-white/15 px-3 py-1.5 font-semibold">📱 QR Code</button>
+              <button type="button" onclick="requestFormsAuthorization()" class="rounded-lg bg-emerald-400 text-slate-950 font-bold px-3 py-1.5">✅ Autorisation</button>
+            </div>
+          </div>
+          <div id="msfExtraBox" class="hidden rounded-2xl bg-white border p-4 text-xs"></div>
+          <div class="rounded-2xl bg-white border p-5 space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <select id="msfSubjectSelect" onchange="state.msfDraft.subject=this.value;saveState();" class="rounded-xl border px-3 py-2 text-sm bg-white"></select>
+              <button type="button" onclick="addMsfQuestion('choice')" class="rounded-lg bg-purple-50 border px-3 py-1.5 text-xs font-semibold">+ QCM</button>
+              <button type="button" onclick="publishMsfEvaluation()" class="ml-auto rounded-xl bg-emerald-600 text-white font-bold px-4 py-2 text-sm">Publier &amp; notifier élèves</button>
+            </div>
+            <div id="msfQuestionsBuilder" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div id="admin-sec-rappels" class="admin-sec hidden pichu-watermark rounded-2xl bg-white border border-amber-300 p-6 space-y-4">
+          <h3 class="text-xl font-extrabold text-slate-900">🔔 Rappel évaluation (ciblage strict)</h3>
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-extrabold text-indigo-950">⚡ Automatisations Pichu Guide — Étudier les évaluations à venir</div>
+                <div class="text-xs text-slate-600">Configure l'envoi automatique de rappels aux élèves assignés avant chaque évaluation.</div>
+              </div>
+              <label class="flex items-center gap-2 rounded-xl bg-white border border-indigo-200 px-3.5 py-2 text-xs font-bold cursor-pointer">
+                <input id="autoReminderEnabledToggle" type="checkbox" onchange="saveAutoReminderConfig()" />
+                Activer les rappels auto Pichu Guide
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="flex items-center gap-2 font-semibold text-slate-800">
+                Fenêtre d'anticipation :
+                <select id="autoReminderDaysSelect" onchange="saveAutoReminderConfig()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-bold">
+                  <option value="1">J-1 (veille)</option>
+                  <option value="3">J-3 (3 jours avant)</option>
+                  <option value="7">J-7 (1 semaine avant)</option>
+                  <option value="14">J-14 (2 semaines avant)</option>
+                </select>
+              </label>
+              <button type="button" onclick="runPichuGuideAutoReminders(true)" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2">
+                ⚡ Lancer la passe Pichu Guide maintenant
+              </button>
+              <span id="autoReminderLastRun" class="text-slate-600 font-medium"></span>
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <select id="reminderEvalSelect" onchange="renderReminderRecipients()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"></select>
+            <input id="reminderCustomNote" type="text" placeholder="Message complémentaire..." class="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          </div>
+          <div id="reminderRecipientsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          <div id="reminderPreviewBox" class="rounded-xl border border-blue-200 bg-blue-50/50 p-3.5 text-xs"></div>
+          <button type="button" onclick="sendTargetedReminders()" class="rounded-xl bg-amber-400 text-slate-950 font-extrabold px-5 py-2.5 text-sm">
+            Envoyer les rappels aux élèves assignés
+          </button>
+        </div>
+
+        <div id="admin-sec-anticheat" class="admin-sec hidden pichu-watermark rounded-2xl bg-white border border-rose-300 p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img src="logo officielle pichueducation.jpg" alt="Anti-triche Pichu Guide" class="w-12 h-12 rounded-xl object-contain border border-rose-200 p-1" onerror="applyLogoFallback(this)" />
+              <div>
+                <h3 class="text-xl font-extrabold text-rose-950">🛡️ Anti-triche Pichu Guide — Puissance &amp; Réglages</h3>
+                <p class="text-xs text-slate-600">Choisissez le niveau de détection, le seuil d'escalade et la sanction par défaut.</p>
+              </div>
+            </div>
+            <span id="antiCheatPowerBadge" class="rounded-full bg-rose-100 text-rose-900 px-3.5 py-1 text-xs font-extrabold"></span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button type="button" onclick="setAntiCheatPower('doux')" data-power-btn="doux" class="rounded-2xl border p-4 text-left transition">
+              <div class="font-extrabold text-sm">🟢 Doux</div>
+              <div class="text-xs text-slate-600 mt-1">Tolérance élevée, alerte après 3 sorties.</div>
+            </button>
+            <button type="button" onclick="setAntiCheatPower('standard')" data-power-btn="standard" class="rounded-2xl border p-4 text-left transition">
+              <div class="font-extrabold text-sm">🟡 Standard</div>
+              <div class="text-xs text-slate-600 mt-1">Équilibré, alerte dès 2 sorties d'onglet.</div>
+            </button>
+            <button type="button" onclick="setAntiCheatPower('strict')" data-power-btn="strict" class="rounded-2xl border p-4 text-left transition">
+              <div class="font-extrabold text-sm">🟠 Strict</div>
+              <div class="text-xs text-slate-600 mt-1">Alerte immédiate + retenue recommandée dès 2.</div>
+            </button>
+            <button type="button" onclick="setAntiCheatPower('ultra')" data-power-btn="ultra" class="rounded-2xl border p-4 text-left transition">
+              <div class="font-extrabold text-sm">🔴 Ultra</div>
+              <div class="text-xs text-slate-600 mt-1">Détection maximale (onglet, focus, copie) + annulation.</div>
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs">
+            <label class="space-y-1">
+              <span class="font-bold text-slate-800">Seuil d'escalade (alertes)</span>
+              <input id="antiCheatThresholdInput" type="number" min="1" max="10" onchange="saveAntiCheatConfig()" class="w-full rounded-xl border bg-white px-3 py-2 text-sm font-bold" />
+            </label>
+            <label class="flex items-center gap-2 font-bold text-slate-800 pt-5 cursor-pointer">
+              <input id="antiCheatBlockCopyToggle" type="checkbox" onchange="saveAntiCheatConfig()" />
+              Bloquer copier/coller en évaluation
+            </label>
+            <label class="flex items-center gap-2 font-bold text-slate-800 pt-5 cursor-pointer">
+              <input id="antiCheatAutoDetentionToggle" type="checkbox" onchange="saveAntiCheatConfig()" />
+              Retenue auto au seuil atteint
+            </label>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById('emailModal').classList.add('hidden')" class="font-bold">✕</button>
+      </div>
+      <div id="emailModalMeta" class="text-xs text-slate-500"></div>
+      <div id="emailModalBody" class="rounded-xl bg-slate-50 border p-4 text-sm whitespace-pre-line"></div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="copyEmailModal()" class="rounded-xl bg-slate-200 px-4 py-2 text-xs font-semibold">Copier</button>
+        <button type="button" onclick="document.getElementById('emailModal').classList.add('hidden')" class="rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-semibold">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feuilles imprimables -->
+  <div id="printBulletinSheet" class="print-sheet pichu-watermark max-w-3xl mx-auto p-8 space-y-5"></div>
+  <div id="printCebSheet" class="print-sheet pichu-watermark max-w-3xl mx-auto p-8 space-y-5"></div>
+  <div id="printDisciplineSheet" class="print-sheet pichu-watermark max-w-3xl mx-auto p-8 space-y-5"></div>
+
+  <script>
+    const ADMIN_PIN = '2202';
+    const STORAGE_KEY = 'pichueducation_state_v10';
+    const LOGO_SRC = 'logo officielle pichueducation.jpg';
+    const SVG_FALLBACK_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#1e3a8a"/><circle cx="60" cy="56" r="28" fill="#facc15"/><text x="60" y="66" text-anchor="middle" font-family="Inter,sans-serif" font-size="28" font-weight="900" fill="#0f172a">PE</text><text x="60" y="106" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#ffffff">PICHU</text></svg>`
+    );
+
+    function applyLogoFallback(img) {
+      if (!img || img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = '1';
+      img.src = SVG_FALLBACK_DATA_URI;
+    }
+
+    const FWB_SUBJECTS = [
+      'Éducation culturelle et artistiques',
+      'Formations manuelle techniques et technologiques',
+      'Néerlandais',
+      'Éveil',
+      'Français',
+      'Mathématiques'
+    ];
+    const PERIODS = ['Période 1', 'Période 2', 'Période 3', 'Bilan final'];
+
+    const TAB_META = [
+      { id: 'accueil', label: 'Accueil' },
+      { id: 'inscription', label: 'Connexion / Inscription' },
+      { id: 'guide', label: 'Pichu Guide' },
+      { id: 'synthese', label: 'Synthèse' },
+      { id: 'devoirs', label: 'Devoirs' },
+      { id: 'evaluations', label: 'Évaluations' },
+      { id: 'bulletins', label: 'Bulletins' },
+      { id: 'historique', label: 'Historique évaluations' },
+      { id: 'vieclasse', label: 'Vie de classe' },
+      { id: 'inspecteur', label: 'Inspecteur Pichu' },
+      { id: 'portail6e', label: 'Portail 6e (CEB)' }
+    ];
+
+    function emptyPeriods() {
+      return {
+        'Période 1': { releaseDate: '2026-12-20', manualAvg: '', comment: '', grades: [{ subject: 'Éducation culturelle et artistiques', title: 'Module 1', score: 17, maxScore: 20 }] },
+        'Période 2': { releaseDate: '2027-03-31', manualAvg: '', comment: '', grades: [] },
+        'Période 3': { releaseDate: '2027-06-25', manualAvg: '', comment: '', grades: [] },
+        'Bilan final': { releaseDate: '2027-07-06', manualAvg: '', comment: '', grades: [] }
+      };
+    }
+
+    function getDefaultState() {
+      return {
+        version: 10,
+        activeTab: 'accueil',
+        adminUnlocked: false,
+        unlockedByCode: false,
+        visitorCode: 'PICHU2026',
+        simulateJuly10: false,
+        antiCheatConfig: {
+          power: 'standard',
+          threshold: 2,
+          blockCopy: false,
+          autoDetention: false
+        },
+        autoReminderConfig: {
+          enabled: true,
+          daysBefore: 3,
+          lastRun: '',
+          sentKeys: []
+        },
+        pendingRegistrations: [],
+        students: [
+          {
+            id: 'stu-1',
+            username: 'eleve_demo',
+            email: 'demo@pichueducation.be',
+            guardianEmail: 'parent.demo@pichueducation.be',
+            accessCode: 'PICHU-1042',
+            approved: true,
+            periods: emptyPeriods(),
+            remarks: [],
+            retards: [],
+            detentions: [],
+            exclusions: [],
+            messages: [{ from: 'École FWB', text: 'Bienvenue sur Pichueducation.', date: '2026-09-01' }],
+            inbox: [],
+            reminders: [],
+            drafts: {},
+            ceb: { decision: '', date: '' },
+            inspectorDecision: {
+              decision: 'AOA',
+              reason: '',
+              teacherComment: '',
+              inspectorComment: '',
+              notifyDate: '2027-07-06',
+              adminAuthorized: false,
+              inspectorAuthorized: false,
+              notified: false
+            }
+          }
+        ],
+        homeworks: [
+          {
+            id: 'hw-1',
+            title: 'Résumé d’un article en français',
+            subject: 'Français',
+            dueDate: '2027-01-25',
+            instructions: 'Rédige un résumé personnel en 5 phrases maximum sans copier-coller.',
+            assignedStudentIds: ['stu-1'],
+            submissions: []
+          }
+        ],
+        journalEvaluations: [
+          { id: 'ev-1', title: 'Fractions & équivalences', subject: 'Mathématiques', date: '2027-01-18', maxScore: 20, assignedStudentIds: ['stu-1'] },
+          { id: 'ev-2', title: 'Accord du participe passé', subject: 'Français', date: '2027-02-04', maxScore: 20, assignedStudentIds: ['stu-1'] }
+        ],
+        formEvals: [
+          {
+            id: 'form-1',
+            title: 'Mathématiques — Fractions (5e FWB)',
+            subject: 'Mathématiques',
+            maxScore: 20,
+            authorizedByAdmin: true,
+            questions: [
+              { id: 'q1', type: 'choice', prompt: 'Quelle fraction vaut 1/2 ?', options: ['2/4', '1/5', '3/8'], correctIndex: 0 }
+            ]
+          }
+        ],
+        evalHistory: [],
+        adminNotifications: [],
+        msfDraft: {
+          title: 'Évaluation FWB',
+          subject: 'Mathématiques',
+          maxScore: 20,
+          questions: [
+            { id: 'dq1', type: 'choice', prompt: 'Question exemple :', options: ['Réponse A', 'Réponse B'], correctIndex: 0 }
+          ]
+        },
+        outbox: []
+      };
+    }
+
+    function normalizeState(raw) {
+      const def = getDefaultState();
+      if (!raw || typeof raw !== 'object') return def;
+      const students = Array.isArray(raw.students) && raw.students.length
+        ? raw.students.map((s, idx) => ({
+            id: s.id || 'stu-' + (idx + 1),
+            username: s.username || 'eleve_' + (idx + 1),
+            email: s.email || 'eleve@exemple.be',
+            guardianEmail: s.guardianEmail || '',
+            accessCode: s.accessCode || 'PICHU-' + String(1000 + idx),
+            approved: s.approved !== false,
+            periods: { ...emptyPeriods(), ...(s.periods || {}) },
+            remarks: Array.isArray(s.remarks) ? s.remarks : [],
+            retards: Array.isArray(s.retards) ? s.retards : [],
+            detentions: Array.isArray(s.detentions) ? s.detentions : [],
+            exclusions: Array.isArray(s.exclusions) ? s.exclusions : [],
+            messages: Array.isArray(s.messages) ? s.messages : [],
+            inbox: Array.isArray(s.inbox) ? s.inbox : [],
+            reminders: Array.isArray(s.reminders) ? s.reminders : [],
+            drafts: s.drafts && typeof s.drafts === 'object' ? s.drafts : {},
+            ceb: { decision: s.ceb?.decision || '', date: s.ceb?.date || '' },
+            inspectorDecision: { ...def.students[0].inspectorDecision, ...(s.inspectorDecision || {}) }
+          }))
+        : def.students;
+
+      const validTabIds = new Set([...TAB_META.map((t) => t.id), 'admin']);
+      const activeTab = validTabIds.has(raw.activeTab) ? raw.activeTab : 'accueil';
+
+      return {
+        ...def,
+        ...raw,
+        activeTab,
+        pendingRegistrations: Array.isArray(raw.pendingRegistrations) ? raw.pendingRegistrations : [],
+        students,
+        homeworks: Array.isArray(raw.homeworks) && raw.homeworks.length ? raw.homeworks : def.homeworks,
+        journalEvaluations: Array.isArray(raw.journalEvaluations) && raw.journalEvaluations.length ? raw.journalEvaluations : def.journalEvaluations,
+        formEvals: Array.isArray(raw.formEvals) && raw.formEvals.length ? raw.formEvals : def.formEvals,
+        evalHistory: Array.isArray(raw.evalHistory) ? raw.evalHistory : [],
+        adminNotifications: Array.isArray(raw.adminNotifications) ? raw.adminNotifications : [],
+        msfDraft: { ...def.msfDraft, ...(raw.msfDraft || {}) },
+        antiCheatConfig: { ...def.antiCheatConfig, ...(raw.antiCheatConfig || {}) },
+        autoReminderConfig: {
+          ...def.autoReminderConfig,
+          ...(raw.autoReminderConfig || {}),
+          sentKeys: Array.isArray(raw.autoReminderConfig?.sentKeys) ? raw.autoReminderConfig.sentKeys : []
+        },
+        outbox: Array.isArray(raw.outbox) ? raw.outbox : []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        document.getElementById('recoveryBanner').classList.remove('hidden');
+        document.getElementById('recoveryText').textContent = 'Cache local endommagé : récupération par défaut activée.';
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let activeEvalId = state.formEvals[0]?.id || 'form-1';
+    let antiCheatCount = 0;
+    let lastModalEmail = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Erreur de sauvegarde localStorage.', 'error');
+      }
+    }
+
+    function resetCacheV10() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      saveState();
+      switchTab('accueil');
+      showToast('Cache v10 réinitialisé.');
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.className = 'rounded-xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 ' +
+        (type === 'error' ? 'bg-red-50 border-red-200 text-red-900' : 'bg-blue-50 border-blue-200 text-blue-950');
+      box.classList.remove('hidden');
+    }
+    function hideToast() { document.getElementById('toastBox').classList.add('hidden'); }
+
+    function openAccessModal() { document.getElementById('accessModal').classList.remove('hidden'); }
+
+    function isNew6ePortalOpen(now = new Date()) {
+      if (state.simulateJuly10) return true;
+      const y = now.getFullYear();
+      return y >= 2027 && now >= new Date(y, 6, 10, 0, 0, 0);
+    }
+
+    function dispatchEmail({ to, guardianTo = '', studentId = null, subject, body, tag = 'Info' }) {
+      const entry = {
+        id: 'mail-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        to, guardianTo, studentId, subject, body, tag,
+        date: new Date().toLocaleString('fr-BE')
+      };
+      state.outbox.unshift(entry);
+      if (studentId) {
+        const stu = state.students.find((s) => s.id === studentId);
+        if (stu) stu.inbox.unshift(entry);
+      }
+      saveState();
+      return entry;
+    }
+
+    function pushAdminNotification({ type, title, detail, studentId = null, recommendedSanction = '', options = [] }) {
+      state.adminNotifications.unshift({
+        id: 'notif-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        type, title, detail, studentId, recommendedSanction, options,
+        read: false,
+        sanctionApplied: '',
+        date: new Date().toLocaleString('fr-BE')
+      });
+      saveState();
+    }
+
+    function openEmailModal(mail) {
+      lastModalEmail = mail;
+      document.getElementById('emailModalSubject').textContent = mail.subject;
+      document.getElementById('emailModalMeta').textContent = `À : ${mail.to} • ${mail.date}`;
+      document.getElementById('emailModalBody').textContent = mail.body;
+      document.getElementById('emailModal').classList.remove('hidden');
+    }
+    function copyEmailModal() {
+      if (!lastModalEmail) return;
+      const ta = document.createElement('textarea');
+      ta.value = `${lastModalEmail.subject}\n\n${lastModalEmail.body}`;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('E-mail copié.');
+    }
+
+    /* Navigation */
+    function renderNav() {
+      const nav = document.getElementById('mainNav');
+      nav.innerHTML = '';
+      const portal6eOpen = isNew6ePortalOpen();
+      document.getElementById('headerCycleBadge').textContent = portal6eOpen ? '6e primaire FWB • Nouvelle aventure' : '5e primaire FWB';
+
+      TAB_META.forEach((tab) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = tab.label;
+        const active = state.activeTab === tab.id;
+        btn.className = 'rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ' +
+          (active ? 'bg-blue-900 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+        btn.onclick = () => switchTab(tab.id);
+        nav.appendChild(btn);
+      });
+
+      const unread = state.adminNotifications.filter((n) => !n.read).length;
+      const badge = document.getElementById('adminNotifBadge');
+      badge.textContent = String(unread);
+      badge.classList.toggle('hidden', unread === 0);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      const el = document.getElementById('tab-' + tabId);
+      if (el) el.classList.add('active');
+      renderAll();
+    }
+
+    function submitAccessCode() {
+      const code = document.getElementById('modalAccessCode').value.trim();
+      const stu = state.students.find((s) => s.accessCode.toLowerCase() === code.toLowerCase());
+      if (code === state.visitorCode || stu) {
+        state.unlockedByCode = true;
+        saveState();
+        document.getElementById('accessModal').classList.add('hidden');
+        switchTab('bulletins');
+        showToast(stu ? `Portail débloqué pour ${stu.username}.` : 'Code visiteur validé.');
+      } else {
+        showToast("Code d'accès invalide.", 'error');
+      }
+    }
+
+    /* Connexion & Inscription */
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('loginIdInput').value.trim().toLowerCase();
+      const codeVal = document.getElementById('loginCodeInput').value.trim();
+      const stu = state.students.find((s) =>
+        (s.username.toLowerCase() === idVal || s.email.toLowerCase() === idVal) &&
+        s.accessCode.toLowerCase() === codeVal.toLowerCase()
+      );
+      if (!stu) return showToast('Identifiant ou code invalide.', 'error');
+      state.unlockedByCode = true;
+      saveState();
+      document.getElementById('parentStudentSelect').value = stu.id;
+      switchTab('vieclasse');
+      showToast(`Bienvenue ${stu.username}.`);
+    }
+
+    function handleRegisterStudent(e) {
+      e.preventDefault();
+      state.pendingRegistrations.unshift({
+        id: 'pend-' + Date.now(),
+        username: document.getElementById('regUsername').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        guardianEmail: document.getElementById('regGuardianEmail').value.trim(),
+        date: new Date().toLocaleDateString('fr-BE')
+      });
+      saveState();
+      e.target.reset();
+      showToast("Demande d'inscription ajoutée à la file Admin.");
+      renderAll();
+    }
+
+    function approveRegistration(pendId) {
+      const idx = state.pendingRegistrations.findIndex((p) => p.id === pendId);
+      if (idx === -1) return;
+      const pend = state.pendingRegistrations[idx];
+      const code = 'PICHU-' + String(Math.floor(1000 + Math.random() * 9000));
+      const defStu = getDefaultState().students[0];
+      const stu = {
+        ...defStu,
+        id: 'stu-' + Date.now(),
+        username: pend.username,
+        email: pend.email,
+        guardianEmail: pend.guardianEmail || '',
+        accessCode: code,
+        approved: true,
+        periods: emptyPeriods(),
+        remarks: [], retards: [], detentions: [], exclusions: [], messages: [], inbox: [], reminders: [], drafts: {},
+        ceb: { decision: '', date: '' }
+      };
+      state.students.push(stu);
+      state.pendingRegistrations.splice(idx, 1);
+      const mail = dispatchEmail({
+        to: pend.email,
+        guardianTo: pend.guardianEmail,
+        studentId: stu.id,
+        subject: `Code d'accès Pichueducation (${code})`,
+        body: `Bonjour ${pend.username},\nTon code personnel est : ${code}.\nNe le partage qu'à ton tuteur légal et à l'Admin.`
+      });
+      saveState();
+      renderAll();
+      openEmailModal(mail);
+    }
+
+    /* Pichu Guide & Synthèse */
+    function getNearestEvaluation() {
+      const today = new Date().toISOString().slice(0, 10);
+      const sorted = [...state.journalEvaluations].sort((a, b) => (a.date || '9999-12-31').localeCompare(b.date || '9999-12-31'));
+      return sorted.find((e) => e.date >= today) || sorted[0] || null;
+    }
+
+    const FLASHCARDS = [
+      ['Français', 'Participe passé avec être : accord avec le sujet.'],
+      ['Mathématiques', 'Fraction 1/2 = 2/4 = 0,5.'],
+      ['CEB', 'Décisions : AOA, AOB, AOC ou Non obtenu.']
+    ];
+    let fcIdx = 0;
+    function renderGuide() {
+      const nearest = getNearestEvaluation();
+      document.getElementById('guideNearestBanner').textContent = nearest
+        ? `Évaluation la plus proche présélectionnée : ${nearest.title} (${nearest.subject} — ${nearest.date}).`
+        : 'Aucune évaluation prévue.';
+      const [q, a] = FLASHCARDS[fcIdx % FLASHCARDS.length];
+      document.getElementById('flashcardBox').innerHTML = `<div><div class="text-xs font-bold text-blue-900">${q}</div><div class="mt-1">${a}</div></div>`;
+      document.getElementById('miniGameQuestion').textContent = 'Simplifie 3/6 :';
+      document.getElementById('miniGameOptions').innerHTML = ['1/2', '2/3'].map((o) =>
+        `<button type="button" onclick="document.getElementById('miniGameFeedback').textContent = '${o}' === '1/2' ? 'Bravo !' : 'Réessaie.'" class="w-full text-left rounded-lg border bg-white px-3 py-1.5 text-xs font-semibold">${o}</button>`
+      ).join('');
+      document.getElementById('journalList').innerHTML = state.journalEvaluations.map((ev) =>
+        `<div class="rounded-lg bg-white border p-2.5 text-xs"><div class="font-bold">${ev.title}</div><div class="text-slate-500">${ev.subject} • ${ev.date}</div></div>`
+      ).join('');
+    }
+    function nextFlashcard() { fcIdx++; renderGuide(); }
+
+    function summonDetentionFromGuide() {
+      const stu = state.students[0];
+      if (!stu) return;
+      stu.detentions.push({ date: new Date().toLocaleDateString('fr-BE'), motif: 'Convocation automatique Pichu Guide' });
+      dispatchEmail({
+        to: stu.email,
+        guardianTo: stu.guardianEmail,
+        studentId: stu.id,
+        subject: 'Convocation en retenue — Pichu Guide',
+        body: `Bonjour ${stu.username},\nUne convocation en retenue a été enregistrée via Pichu Guide.`
+      });
+      saveState();
+      renderAll();
+      showToast('Convocation en retenue enregistrée et envoyée.');
+    }
+
+    function renderSynthese() {
+      const sel = document.getElementById('syntheseEvalSelect');
+      const nearest = getNearestEvaluation();
+      if (!sel.dataset.init || !state.journalEvaluations.some((e) => e.id === sel.value)) {
+        sel.innerHTML = state.journalEvaluations.map((ev) => `<option value="${ev.id}">${ev.date} — ${ev.subject} : ${ev.title}</option>`).join('');
+        if (nearest) sel.value = nearest.id;
+        sel.dataset.init = '1';
+      }
+      const chosen = state.journalEvaluations.find((e) => e.id === sel.value) || nearest;
+      document.getElementById('nearestEvalBadge').textContent = nearest && chosen && nearest.id === chosen.id
+        ? `Évaluation la plus proche : ${chosen.date}`
+        : `Choix manuel : ${chosen ? chosen.date : ''}`;
+      document.getElementById('syntheseOutput').innerHTML = chosen
+        ? `<div class="font-extrabold text-indigo-950 text-base">${chosen.title} (${chosen.subject})</div>
+           <p>Fiche de révision générée par Pichu Guide pour le <strong>${chosen.date}</strong> : relire les règles clés, refaire 2 exercices types et vérifier l'orthographe/unités.</p>`
+        : 'Aucune évaluation.';
+    }
+    function generateSyntheseNotes() { renderSynthese(); showToast('Synthèse générée.'); }
+
+    /* Devoirs : remise, analyse anti-IA Pichu Guide, sanctions & correction Coté / Non coté */
+    function analyzeHomeworkAiRisk(text) {
+      const clean = (text || '').trim();
+      const lower = clean.toLowerCase();
+      const markers = [
+        'en tant que modèle de langage', 'bien sûr, voici', 'en conclusion,',
+        'il est important de noter', 'premièrement,', 'deuxièmement,', 'en résumé,'
+      ];
+      let score = 12;
+      const reasons = [];
+      markers.forEach((m) => {
+        if (lower.includes(m)) {
+          score += 22;
+          reasons.push(`expression type IA (« ${m} »)`);
+        }
+      });
+      const sentences = clean.split(/[.!?]+/).filter((s) => s.trim().length > 0);
+      if (sentences.length >= 3 && clean.length / sentences.length > 140) {
+        score += 18;
+        reasons.push('phrases très longues et uniformes');
+      }
+      if (clean.length > 500 && !lower.includes('je ') && !lower.includes("j'")) {
+        score += 16;
+        reasons.push('absence de marqueurs personnels');
+      }
+      score = Math.min(98, score);
+      return {
+        score,
+        suspected: score >= 55,
+        reasons: reasons.length ? reasons : ['Style cohérent avec une rédaction élève'],
+        sanctions: [
+          { level: 'Moins sévère', label: 'Avertissement oral + refaire le devoir à la main' },
+          { level: 'Recommandée', label: 'Refaire le devoir sous surveillance + remarque Pichu Guide', recommended: true },
+          { level: 'Plus sévère', label: 'Retenue disciplinaire + annulation de la cote' }
+        ]
+      };
+    }
+
+    function renderDevoirs() {
+      const subjSel = document.getElementById('hwSubjectInput');
+      if (subjSel && !subjSel.innerHTML) {
+        subjSel.innerHTML = FWB_SUBJECTS.map((s) => `<option value="${s}">${s}</option>`).join('');
+      }
+      const assignBox = document.getElementById('hwAssignStudentsBox');
+      if (assignBox) {
+        assignBox.innerHTML = state.students.map((s) =>
+          `<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="hw-stu-chk" value="${s.id}" checked /><span>${s.username}</span></label>`
+        ).join('');
+      }
+      const stuSel = document.getElementById('devoirsStudentSelect');
+      const curStu = stuSel.value;
+      stuSel.innerHTML = state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      if (curStu && state.students.some((s) => s.id === curStu)) stuSel.value = curStu;
+      const activeStuId = stuSel.value || state.students[0]?.id;
+
+      const canGrade = !!state.adminUnlocked;
+      document.getElementById('devoirsTeacherBadge').textContent = canGrade
+        ? 'Mode Admin / Professeur actif ✓'
+        : 'Débloquez Admin (2202) pour corriger ou sanctionner';
+
+      document.getElementById('homeworkList').innerHTML = state.homeworks.map((hw) => {
+        const sub = (hw.submissions || []).find((x) => x.studentId === activeStuId);
+        const aiHtml = sub && sub.aiAnalysis ? `
+          <div class="rounded-xl border ${sub.aiAnalysis.suspected ? 'border-red-300 bg-red-50' : 'border-emerald-200 bg-emerald-50'} p-3 text-xs space-y-1.5">
+            <div class="font-extrabold ${sub.aiAnalysis.suspected ? 'text-red-900' : 'text-emerald-900'}">
+              ⚡ Pichu Guide Anti-IA : ${sub.aiAnalysis.score}% ${sub.aiAnalysis.suspected ? '(Soupçon IA — Professeur notifié)' : '(RAS)'}
+            </div>
+            <div class="text-slate-700">Indices : ${sub.aiAnalysis.reasons.join(', ')}.</div>
+            ${canGrade && sub.aiAnalysis.suspected ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${sub.aiAnalysis.sanctions.map((san) => `
+                  <button type="button" onclick="applyHomeworkSanction('${hw.id}','${activeStuId}','${san.label.replace(/'/g, "\\'")}')" class="rounded-lg px-2.5 py-1 text-[11px] font-bold ${san.recommended ? 'bg-red-700 text-white' : 'bg-white border border-slate-300 text-slate-900'}">
+                    ${san.recommended ? '⭐ ' : ''}${san.level}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        ` : '';
+
+        const gradingHtml = canGrade && sub ? `
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 text-xs space-y-2">
+            <div class="font-bold text-indigo-950">Décision du professeur : Coté ou Non coté</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="gradeMode-${hw.id}-${activeStuId}" class="rounded-lg border bg-white px-2 py-1">
+                <option value="cote" ${sub.gradingMode === 'cote' ? 'selected' : ''}>Coté</option>
+                <option value="non_cote" ${sub.gradingMode === 'non_cote' ? 'selected' : ''}>Non coté</option>
+              </select>
+              <input id="gradeVal-${hw.id}-${activeStuId}" type="number" min="0" max="20" step="0.5" value="${sub.score ?? 15}" placeholder="/20" class="w-20 rounded-lg border bg-white px-2 py-1" />
+              <button type="button" onclick="reviewHomeworkSubmission('${hw.id}','${activeStuId}')" class="rounded-lg bg-indigo-700 text-white font-bold px-3 py-1">Valider</button>
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-blue-900 text-white px-3 py-0.5 text-[11px] font-bold">${hw.subject}</span>
+              <span class="text-xs text-slate-500">Échéance : ${hw.dueDate}</span>
+            </div>
+            <h3 class="font-extrabold text-slate-900">${hw.title}</h3>
+            <p class="text-xs text-slate-600">${hw.instructions}</p>
+            <textarea id="hwSubText-${hw.id}" rows="3" placeholder="Rédige ton devoir ici..." class="w-full rounded-xl border border-slate-300 p-2.5 text-sm">${sub ? sub.text : ''}</textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="submitHomework('${hw.id}')" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-2 text-xs">
+                Remettre le devoir (Analyse IA Pichu Guide)
+              </button>
+              ${sub ? `<span class="text-xs font-bold text-slate-700">Statut : ${sub.gradingMode === 'cote' ? `Coté (${sub.score}/20)` : sub.gradingMode === 'non_cote' ? 'Non coté (validé)' : 'En attente'}</span>` : ''}
+            </div>
+            ${aiHtml}
+            ${gradingHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAssignHomework(e) {
+      e.preventDefault();
+      const ids = [...document.querySelectorAll('.hw-stu-chk:checked')].map((c) => c.value);
+      const hw = {
+        id: 'hw-' + Date.now(),
+        title: document.getElementById('hwTitleInput').value.trim(),
+        subject: document.getElementById('hwSubjectInput').value,
+        dueDate: document.getElementById('hwDueDateInput').value,
+        instructions: document.getElementById('hwInstructionsInput').value.trim(),
+        assignedStudentIds: ids.length ? ids : state.students.map((s) => s.id),
+        submissions: []
+      };
+      state.homeworks.unshift(hw);
+      e.target.reset();
+      saveState();
+      renderDevoirs();
+      showToast('Devoir publié aux élèves assignés.');
+    }
+
+    function submitHomework(hwId) {
+      const hw = state.homeworks.find((h) => h.id === hwId);
+      const stuId = document.getElementById('devoirsStudentSelect').value;
+      const stu = state.students.find((s) => s.id === stuId);
+      const text = document.getElementById('hwSubText-' + hwId).value.trim();
+      if (!hw || !stu || !text) return;
+
+      const aiAnalysis = analyzeHomeworkAiRisk(text);
+      hw.submissions = (hw.submissions || []).filter((s) => s.studentId !== stuId);
+      hw.submissions.push({
+        studentId: stuId,
+        text,
+        submittedAt: new Date().toLocaleString('fr-BE'),
+        aiAnalysis,
+        gradingMode: 'pending',
+        score: null
+      });
+
+      if (aiAnalysis.suspected) {
+        const msg = `⚠️ Pichu Guide Anti-IA : soupçon IA (${aiAnalysis.score}%) sur le devoir « ${hw.title} » de ${stu.username}.`;
+        stu.messages.unshift({ from: 'Pichu Guide (Alerte IA)', text: msg, date: new Date().toLocaleDateString('fr-BE') });
+        pushAdminNotification({
+          type: 'anti_ai',
+          title: `Soupçon IA Devoir — ${stu.username}`,
+          detail: `${hw.title} (${aiAnalysis.score}%).`,
+          studentId: stu.id,
+          recommendedSanction: 'Refaire le devoir sous surveillance + remarque Pichu Guide',
+          options: [
+            'Avertissement oral + refaire le devoir à la main',
+            'Refaire le devoir sous surveillance + remarque Pichu Guide',
+            'Retenue disciplinaire + annulation de la cote'
+          ]
+        });
+        dispatchEmail({
+          to: 'professeur@pichueducation.be',
+          studentId: stu.id,
+          subject: `Alerte IA Pichu Guide — Devoir ${hw.title} (${stu.username})`,
+          body: `${msg}\n\nOptions : Moins sévère / Recommandée / Plus sévère.`,
+          tag: 'Anti-IA'
+        });
+        showToast('Devoir remis : soupçon IA détecté, le professeur a reçu une alerte automatique.', 'error');
+      } else {
+        showToast('Devoir remis et analysé par Pichu Guide (RAS).');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function applyHomeworkSanction(hwId, stuId, sanctionLabel) {
+      const stu = state.students.find((s) => s.id === stuId);
+      const hw = state.homeworks.find((h) => h.id === hwId);
+      if (!stu || !hw) return;
+      stu.remarks.unshift({
+        id: 'rem-' + Date.now(),
+        category: 'Comportement',
+        period: 'Bilan final',
+        date: new Date().toISOString().slice(0, 10),
+        text: `Sanction appliquée (${hw.title}) : ${sanctionLabel}`
+      });
+      if (sanctionLabel.toLowerCase().includes('retenue')) {
+        stu.detentions.push({ date: new Date().toLocaleDateString('fr-BE'), motif: `Soupçon IA — ${hw.title}` });
+      }
+      saveState();
+      renderAll();
+      showToast(`Sanction appliquée à ${stu.username}.`);
+    }
+
+    function reviewHomeworkSubmission(hwId, stuId) {
+      const hw = state.homeworks.find((h) => h.id === hwId);
+      const stu = state.students.find((s) => s.id === stuId);
+      const sub = hw?.submissions?.find((s) => s.studentId === stuId);
+      if (!hw || !stu || !sub) return;
+      const mode = document.getElementById(`gradeMode-${hwId}-${stuId}`).value;
+      const val = Number(document.getElementById(`gradeVal-${hwId}-${stuId}`).value);
+      sub.gradingMode = mode;
+      if (mode === 'cote') {
+        sub.score = isNaN(val) ? 15 : val;
+        stu.periods['Bilan final'].grades.push({ subject: hw.subject, title: `Devoir : ${hw.title}`, score: sub.score, maxScore: 20 });
+        pichuGuideAutoComputeBulletin(stu);
+        showToast(`Devoir coté (${sub.score}/20) et intégré aux moyennes de ${stu.username}.`);
+      } else {
+        sub.score = null;
+        showToast(`Devoir marqué « Non coté » pour ${stu.username}.`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    /* Pichu Forms + Brouillon + Anti-triche */
+    function renderEvaluations() {
+      const sel = document.getElementById('evalStudentSelect');
+      const cur = sel.value;
+      sel.innerHTML = state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      if (cur && state.students.some((s) => s.id === cur)) sel.value = cur;
+
+      document.getElementById('evaluationsList').innerHTML = state.formEvals.map((ev) => `
+        <div class="pichu-watermark rounded-2xl bg-white border border-slate-200 p-5 space-y-3" onclick="activeEvalId='${ev.id}';loadDraftForActiveEval();">
+          <div class="flex items-center justify-between">
+            <span class="rounded-full bg-purple-50 text-[#4f46e5] px-3 py-1 text-xs font-bold">${ev.subject}</span>
+            <span class="text-xs text-slate-500">${ev.authorizedByAdmin ? 'Autorisé Admin ✓' : 'En attente'}</span>
+          </div>
+          <h3 class="font-bold text-slate-900">${ev.title}</h3>
+          ${(ev.questions || []).map((q, i) => `
+            <div class="rounded-xl bg-slate-50 border p-3 text-xs">
+              <div class="font-semibold mb-1">${i + 1}. ${q.prompt}</div>
+              ${(q.options || []).map((o, idx) => `<label class="flex items-center gap-2 py-0.5"><input type="radio" name="ev-${ev.id}-${q.id}" value="${idx}" /> ${o}</label>`).join('')}
+            </div>
+          `).join('')}
+          <button type="button" onclick="submitEval('${ev.id}')" class="rounded-xl bg-[#4f46e5] text-white text-xs font-bold px-4 py-2">Terminer &amp; envoyer au bulletin</button>
+        </div>
+      `).join('');
+      loadDraftForActiveEval();
+    }
+
+    function loadDraftForActiveEval() {
+      const stu = state.students.find((s) => s.id === document.getElementById('evalStudentSelect')?.value) || state.students[0];
+      if (!stu) return;
+      const key = `${stu.id}::${activeEvalId}`;
+      document.getElementById('evalDraftTextarea').value = stu.drafts[key] || '';
+      document.getElementById('draftSaveStatus').textContent = 'Sauvegardé';
+    }
+
+    function saveEvalDraft() {
+      const stu = state.students.find((s) => s.id === document.getElementById('evalStudentSelect')?.value) || state.students[0];
+      if (!stu) return;
+      stu.drafts[`${stu.id}::${activeEvalId}`] = document.getElementById('evalDraftTextarea').value;
+      saveState();
+      document.getElementById('draftSaveStatus').textContent = 'Enregistré';
+    }
+
+    function triggerAntiCheatAlert(reason) {
+      if (state.activeTab !== 'evaluations' && !reason.includes('Simulation')) return;
+      const cfg = state.antiCheatConfig || { power: 'standard', threshold: 2, autoDetention: false };
+      antiCheatCount++;
+      const elCount = document.getElementById('antiCheatAlertCount');
+      if (elCount) elCount.textContent = `Alertes session : ${antiCheatCount} (Puissance : ${cfg.power.toUpperCase()})`;
+      const stu = state.students.find((s) => s.id === document.getElementById('evalStudentSelect')?.value) || state.students[0];
+
+      let recommended = 'Avertissement Pichu Guide & journalisation';
+      if (cfg.power === 'ultra' || antiCheatCount >= cfg.threshold + 1) {
+        recommended = 'Annulation de l’évaluation en cours';
+      } else if (cfg.power === 'strict' || antiCheatCount >= cfg.threshold) {
+        recommended = 'Retenue disciplinaire (30 min)';
+      }
+
+      if (cfg.autoDetention && antiCheatCount >= cfg.threshold && stu) {
+        stu.detentions.push({ date: new Date().toLocaleDateString('fr-BE'), motif: `Auto-retenue Anti-triche (${cfg.power})` });
+      }
+
+      pushAdminNotification({
+        type: 'anticheat',
+        title: `Anti-triche Pichu Guide [${cfg.power.toUpperCase()}] — ${stu.username}`,
+        detail: `${reason} (alerte #${antiCheatCount}, seuil ${cfg.threshold}).`,
+        studentId: stu.id,
+        recommendedSanction: recommended,
+        options: [
+          'Avertissement Pichu Guide & journalisation',
+          'Retenue disciplinaire (30 min)',
+          'Annulation de l’évaluation en cours',
+          'Convocation parents / Direction'
+        ]
+      });
+      renderNav();
+      showToast(`Pichu Guide [${cfg.power.toUpperCase()}] a alerté le professeur / Admin.`, 'error');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      const cfg = state.antiCheatConfig || { power: 'standard' };
+      if (document.hidden && state.activeTab === 'evaluations' && cfg.power !== 'doux') {
+        triggerAntiCheatAlert('Changement d’onglet ou réduction de fenêtre détecté');
+      }
+    });
+
+    document.addEventListener('copy', (e) => {
+      if (state.activeTab === 'evaluations' && state.antiCheatConfig?.blockCopy) {
+        e.preventDefault();
+        triggerAntiCheatAlert('Tentative de copie bloquée par Pichu Guide');
+      }
+    });
+
+    function submitEval(evalId) {
+      const ev = state.formEvals.find((e) => e.id === evalId);
+      const stu = state.students.find((s) => s.id === document.getElementById('evalStudentSelect').value);
+      if (!ev || !stu) return;
+      const choices = (ev.questions || []).filter((q) => q.type === 'choice');
+      let ok = 0;
+      const answers = choices.map((q) => {
+        const checked = document.querySelector(`input[name="ev-${ev.id}-${q.id}"]:checked`);
+        const val = checked ? Number(checked.value) : -1;
+        if (val === Number(q.correctIndex)) ok++;
+        return { prompt: q.prompt, chosen: q.options?.[val] || 'Sans réponse', correct: val === Number(q.correctIndex) };
+      });
+      const score = choices.length ? Math.round((ok / choices.length) * ev.maxScore) : ev.maxScore;
+      const pct = Math.round((score / (ev.maxScore || 20)) * 100);
+      const draftText = document.getElementById('evalDraftTextarea').value || '';
+      const subject = FWB_SUBJECTS.includes(ev.subject) ? ev.subject : 'Mathématiques';
+
+      stu.periods['Période 1'].grades.push({ subject, title: ev.title, score, maxScore: ev.maxScore });
+      state.evalHistory.unshift({
+        id: 'hist-' + Date.now(),
+        studentId: stu.id,
+        studentName: stu.username,
+        evalTitle: ev.title,
+        subject,
+        score,
+        maxScore: ev.maxScore,
+        pct,
+        answers,
+        draftText,
+        date: new Date().toLocaleString('fr-BE')
+      });
+      pushAdminNotification({
+        type: 'completion',
+        title: `Évaluation terminée — ${stu.username}`,
+        detail: `${ev.title} (${subject}) : ${score}/${ev.maxScore} (${pct}%).`,
+        studentId: stu.id
+      });
+      saveState();
+      renderAll();
+      showToast(`Évaluation terminée (${score}/${ev.maxScore}). Admin notifié automatiquement.`);
+    }
+
+    /* Bulletins : 6 matières FWB + calcul Pichu Guide */
+    function getSubjectAverage(periodObj, subject) {
+      const grades = (periodObj.grades || []).filter((g) => g.subject === subject);
+      if (!grades.length) return null;
+      const sum = grades.reduce((acc, g) => acc + (Number(g.score) / Number(g.maxScore || 20)) * 20, 0);
+      return Number((sum / grades.length).toFixed(1));
+    }
+
+    function computeSubjectAveragesForStudent(stu) {
+      const map = {};
+      FWB_SUBJECTS.forEach((subj) => { map[subj] = []; });
+      PERIODS.forEach((pName) => {
+        (stu.periods[pName]?.grades || []).forEach((g) => {
+          const target = FWB_SUBJECTS.includes(g.subject) ? g.subject : 'Mathématiques';
+          map[target].push((Number(g.score) / Number(g.maxScore || 20)) * 20);
+        });
+      });
+      const result = {};
+      FWB_SUBJECTS.forEach((subj) => {
+        const arr = map[subj];
+        result[subj] = arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : null;
+      });
+      return result;
+    }
+
+    function pichuGuideAutoComputeBulletin(targetStu = null) {
+      const stu = targetStu || state.students.find((s) => s.id === (document.getElementById('bulletinViewStudentSelect')?.value || document.getElementById('inspectorStudentSelect')?.value)) || state.students[0];
+      if (!stu) return;
+      const avgs = computeSubjectAveragesForStudent(stu);
+      const present = Object.values(avgs).filter((v) => v !== null);
+      const globalAvg = present.length ? (present.reduce((a, b) => a + b, 0) / present.length).toFixed(1) : '—';
+      stu.periods['Bilan final'].manualAvg = present.length ? Number(globalAvg) : '';
+      stu.periods['Bilan final'].comment = `Pichu Guide — Synthèse automatique (moyenne 6 matières : ${globalAvg}/20). Parcours suivi avec régularité.`;
+      saveState();
+      renderAll();
+      showToast(`Pichu Guide a calculé les moyennes (${globalAvg}/20) et rédigé le commentaire de bilan.`);
+    }
+
+    function renderBulletinsTab() {
+      const sSel = document.getElementById('bulletinViewStudentSelect');
+      const cur = sSel.value;
+      sSel.innerHTML = state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      if (cur && state.students.some((s) => s.id === cur)) sSel.value = cur;
+      const stu = state.students.find((s) => s.id === sSel.value) || state.students[0];
+      const pName = document.getElementById('bulletinViewPeriodSelect').value || 'Période 1';
+      const pObj = stu.periods[pName];
+
+      const rows = FWB_SUBJECTS.map((subj) => {
+        const avg = getSubjectAverage(pObj, subj);
+        return `<tr class="border-t"><td class="p-3 font-semibold">${subj}</td><td class="p-3 text-right font-extrabold">${avg !== null ? avg + ' / 20' : '—'}</td></tr>`;
+      }).join('');
+
+      document.getElementById('bulletinSubjectsTableWrap').innerHTML = `
+        <table class="w-full text-sm border border-slate-200 rounded-xl overflow-hidden bg-white">
+          <thead><tr class="bg-slate-100 text-slate-700"><th class="p-3 text-left">Matière FWB</th><th class="p-3 text-right">Moyenne (${pName})</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      const bilanComment = stu.periods['Bilan final']?.comment || 'Aucun commentaire de bilan rédigé.';
+      const inspComment = stu.inspectorDecision?.inspectorComment || '';
+      document.getElementById('bulletinSummaryComment').innerHTML = `
+        <div class="font-bold text-slate-900">Commentaire de bilan :</div>
+        <p class="mt-1">${bilanComment}</p>
+        ${inspComment ? `<div class="mt-2 font-bold text-indigo-950">Inspecteur Pichu :</div><p>${inspComment}</p>` : ''}
+      `;
+    }
+
+    function printBulletinSheet() {
+      const stu = state.students.find((s) => s.id === (document.getElementById('bulletinViewStudentSelect')?.value || document.getElementById('bulletinStudentSelect')?.value)) || state.students[0];
+      const pName = document.getElementById('bulletinViewPeriodSelect')?.value || document.getElementById('bulletinPeriodSelect')?.value || 'Période 1';
+      const pObj = stu.periods[pName];
+      document.getElementById('printBulletinSheet').innerHTML = `
+        <div class="flex items-center justify-between border-b-2 border-blue-900 pb-4">
+          <div class="flex items-center gap-3">
+            <img src="${LOGO_SRC}" alt="Logo" class="w-16 h-16 object-contain" onerror="applyLogoFallback(this)" />
+            <div><h1 class="text-2xl font-black text-blue-950">Bulletin officiel — Pichueducation</h1><div class="text-xs text-slate-600">${pName} • Élève : ${stu.username}</div></div>
+          </div>
+          <div class="text-xs">Diffusion : ${pObj.releaseDate || '—'}</div>
+        </div>
+        <table class="w-full text-sm border border-slate-300">
+          <thead><tr class="bg-slate-100"><th class="p-2 text-left">Matière FWB</th><th class="p-2 text-right">Moyenne</th></tr></thead>
+          <tbody>${FWB_SUBJECTS.map((subj) => {
+            const avg = getSubjectAverage(pObj, subj);
+            return `<tr class="border-t"><td class="p-2">${subj}</td><td class="p-2 text-right font-bold">${avg !== null ? avg + ' / 20' : '—'}</td></tr>`;
+          }).join('')}</tbody>
+        </table>
+      `;
+      const sheet = document.getElementById('printBulletinSheet');
+      sheet.classList.add('active-print');
+      window.print();
+      sheet.classList.remove('active-print');
+    }
+
+    /* Historique des évaluations */
+    function renderHistoryTab() {
+      const sFilter = document.getElementById('historyStudentFilter');
+      const subjFilter = document.getElementById('historySubjectFilter');
+      const curS = sFilter.value;
+      const curSubj = subjFilter.value;
+      sFilter.innerHTML = `<option value="all">Tous les élèves</option>` + state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      subjFilter.innerHTML = `<option value="all">Toutes les matières</option>` + FWB_SUBJECTS.map((m) => `<option value="${m}">${m}</option>`).join('');
+      if (curS) sFilter.value = curS;
+      if (curSubj) subjFilter.value = curSubj;
+
+      const items = state.evalHistory.filter((h) =>
+        (sFilter.value === 'all' || h.studentId === sFilter.value) &&
+        (subjFilter.value === 'all' || h.subject === subjFilter.value)
+      );
+
+      document.getElementById('historyList').innerHTML = items.length
+        ? items.map((h) => `
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><strong>${h.evalTitle}</strong> — <span class="text-slate-600">${h.studentName} • ${h.subject}</span></div>
+                <span class="rounded-full bg-blue-900 text-white px-3 py-1 text-xs font-bold">${h.score}/${h.maxScore} (${h.pct}%)</span>
+              </div>
+              <div class="text-xs text-slate-500">${h.date}</div>
+              ${h.draftText ? `<div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-xs"><strong>Brouillon :</strong> ${h.draftText}</div>` : ''}
+            </div>
+          `).join('')
+        : '<div class="text-sm text-slate-500">Aucune évaluation archivée pour le moment.</div>';
+    }
+
+    /* Vie de classe & Discipline */
+    function renderVieClasse() {
+      const sel = document.getElementById('parentStudentSelect');
+      const cur = sel.value;
+      sel.innerHTML = state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      if (cur && state.students.some((s) => s.id === cur)) sel.value = cur;
+      const stu = state.students.find((s) => s.id === sel.value) || state.students[0];
+
+      document.getElementById('parentAuthorizationNotice').innerHTML =
+        `Code personnel : <strong class="font-mono">${stu.accessCode}</strong> • Ne partager qu'au tuteur légal et à l'Admin.`;
+
+      document.getElementById('parentEmailsList').innerHTML = (stu.inbox || []).map((m) => `
+        <div class="rounded-xl bg-white border border-blue-200 p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="${LOGO_SRC}" alt="Pichu" class="w-7 h-7 object-contain shrink-0" onerror="applyLogoFallback(this)" />
+            <div class="truncate"><div class="text-xs font-bold truncate">${m.subject}</div><div class="text-[11px] text-slate-500">${m.date}</div></div>
+          </div>
+          <button type="button" onclick='openEmailModal(${JSON.stringify(m).replace(/'/g, "&apos;")})' class="rounded-lg bg-blue-900 text-white px-2.5 py-1 text-xs">Lire</button>
+        </div>
+      `).join('') || '<div class="text-xs text-slate-500">Aucun courriel.</div>';
+
+      document.getElementById('parentRemindersList').innerHTML = (stu.reminders || []).map((r) =>
+        `<div class="rounded-xl bg-white border border-amber-200 p-2.5 text-xs"><strong>${r.evalTitle}</strong> (${r.date}) : ${r.body}</div>`
+      ).join('') || '<div class="text-xs text-slate-500">Aucun rappel.</div>';
+
+      document.getElementById('parentDisciplineBox').innerHTML =
+        `Retards : <strong>${stu.retards.length}</strong> • Retenues : <strong>${stu.detentions.length}</strong> • Exclusions : <strong>${stu.exclusions.length}</strong>`;
+
+      document.getElementById('parentMessagesList').innerHTML = (stu.messages || []).map((m) =>
+        `<div class="rounded-lg bg-slate-50 border p-2"><strong>${m.from}</strong> : ${m.text}</div>`
+      ).join('');
+    }
+
+    function sendParentMessage(e) {
+      e.preventDefault();
+      const stu = state.students.find((s) => s.id === document.getElementById('parentStudentSelect').value);
+      const txt = document.getElementById('parentMsgInput').value.trim();
+      if (!stu || !txt) return;
+      stu.messages.push({ from: 'Famille', text: txt, date: new Date().toLocaleDateString('fr-BE') });
+      document.getElementById('parentMsgInput').value = '';
+      saveState();
+      renderVieClasse();
+    }
+
+    function printDisciplineSheet(kind) {
+      const stu = state.students.find((s) => s.id === document.getElementById('parentStudentSelect').value) || state.students[0];
+      document.getElementById('printDisciplineSheet').innerHTML = `
+        <div class="flex items-center gap-3 border-b-2 border-slate-900 pb-4">
+          <img src="${LOGO_SRC}" alt="Logo" class="w-16 h-16 object-contain" onerror="applyLogoFallback(this)" />
+          <div><h1 class="text-2xl font-black uppercase">Fiche de ${kind} — Pichueducation</h1><div class="text-xs">Élève : ${stu.username}</div></div>
+        </div>
+        <p class="text-sm">Document officiel FWB généré le ${new Date().toLocaleDateString('fr-BE')}.</p>
+      `;
+      const sheet = document.getElementById('printDisciplineSheet');
+      sheet.classList.add('active-print');
+      window.print();
+      sheet.classList.remove('active-print');
+    }
+
+    /* Inspecteur Pichu */
+    function inspectorDraftComment() {
+      const stu = state.students.find((s) => s.id === document.getElementById('inspectorStudentSelect').value) || state.students[0];
+      if (!stu) return;
+      const avgs = computeSubjectAveragesForStudent(stu);
+      const present = Object.values(avgs).filter((v) => v !== null);
+      const globalAvg = present.length ? (present.reduce((a, b) => a + b, 0) / present.length).toFixed(1) : '14.0';
+      const decision = document.getElementById('inspectorDecisionSelect').value;
+      const reason = document.getElementById('inspectorReasonInput').value.trim() || 'conformité aux attendus FWB';
+      document.getElementById('inspectorOfficialComment').value =
+        `Inspecteur Pichu — Après examen des 6 disciplines FWB (moyenne indicative ${globalAvg}/20) et des travaux remis, je recommande la décision ${decision} en raison de : ${reason}.`;
+      showToast('Commentaire officiel rédigé par Inspecteur Pichu.');
+    }
+
+    function renderInspectorSection() {
+      const sel = document.getElementById('inspectorStudentSelect');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      if (cur && state.students.some((s) => s.id === cur)) sel.value = cur;
+      const stu = state.students.find((s) => s.id === sel.value) || state.students[0];
+      const insp = stu.inspectorDecision || {};
+
+      const avgs = computeSubjectAveragesForStudent(stu);
+      document.getElementById('inspectorSubjectMatrix').innerHTML = FWB_SUBJECTS.map((subj) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="text-xs font-bold text-slate-800">${subj}</div>
+          <div class="text-lg font-black text-blue-950 mt-0.5">${avgs[subj] !== null ? avgs[subj] + ' / 20' : '—'}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('inspectorTeacherComment').value = insp.teacherComment || '';
+      document.getElementById('inspectorOfficialComment').value = insp.inspectorComment || '';
+      document.getElementById('inspectorDecisionSelect').value = insp.decision || 'AOA';
+      document.getElementById('inspectorNotifyDateInput').value = insp.notifyDate || '2027-07-06';
+      document.getElementById('inspectorReasonInput').value = insp.reason || '';
+      document.getElementById('authAdminCheck').checked = !!insp.adminAuthorized;
+      document.getElementById('authInspectorCheck').checked = !!insp.inspectorAuthorized;
+    }
+
+    function saveInspectorDecision() {
+      const stu = state.students.find((s) => s.id === document.getElementById('inspectorStudentSelect').value);
+      if (!stu) return;
+      const decision = document.getElementById('inspectorDecisionSelect').value;
+      const reason = document.getElementById('inspectorReasonInput').value.trim();
+      const teacherComment = document.getElementById('inspectorTeacherComment').value.trim();
+      const inspectorComment = document.getElementById('inspectorOfficialComment').value.trim();
+      const notifyDate = document.getElementById('inspectorNotifyDateInput').value || '2027-07-06';
+      const adminAuthorized = document.getElementById('authAdminCheck').checked;
+      const inspectorAuthorized = document.getElementById('authInspectorCheck').checked;
+
+      stu.inspectorDecision = {
+        decision, reason, teacherComment, inspectorComment, notifyDate,
+        adminAuthorized, inspectorAuthorized, notified: true
+      };
+      stu.ceb = { decision, date: notifyDate };
+      if (inspectorComment) {
+        stu.remarks.unshift({
+          id: 'insp-' + Date.now(),
+          category: 'Inspection',
+          period: 'Bilan final',
+          date: notifyDate,
+          text: `[Inspecteur Pichu] ${inspectorComment}`
+        });
+      }
+
+      const dualAuthOk = adminAuthorized && inspectorAuthorized;
+      dispatchEmail({
+        to: stu.email,
+        guardianTo: stu.guardianEmail,
+        studentId: stu.id,
+        subject: `Décision de fin d'année (${decision}) — Notification prévue le ${notifyDate}`,
+        body: [
+          `Bonjour ${stu.username},`,
+          `Décision : ${decision} (notification programmée le ${notifyDate}).`,
+          `Raison : ${reason || '—'}`,
+          `Commentaire professeur : ${teacherComment || '—'}`,
+          `Commentaire Inspecteur Pichu : ${inspectorComment || '—'}`,
+          `Double autorisation (Admin + Inspecteur Pichu) : ${dualAuthOk ? 'ACCORDÉE — Accès portail 6e débloqué' : 'EN ATTENTE'}`
+        ].join('\n'),
+        tag: 'Décision & 6e'
+      });
+      saveState();
+      renderAll();
+      showToast(dualAuthOk
+        ? `Décision enregistrée et double autorisation accordée pour ${stu.username}.`
+        : `Décision enregistrée (notification prévue le ${notifyDate}).`);
+    }
+
+    /* Portail 6e */
+    function renderPortal6e() {
+      const open = isNew6ePortalOpen();
+      document.getElementById('portal6eBanner').classList.toggle('hidden', !open);
+      document.getElementById('portal6eSummary').textContent = 'Portail 6e primaire actif (Nouvelle aventure).';
+      document.getElementById('portal6eGateNotice').textContent = open
+        ? 'Portail 6e ouvert.'
+        : 'Verrouillé jusqu’au 10 juillet 2027 (activez la simulation Admin pour tester).';
+      const stu = state.students.find((s) => s.id === (document.getElementById('parentStudentSelect')?.value || 'stu-1')) || state.students[0];
+      const dualAuthOk = !!(stu.inspectorDecision?.adminAuthorized && stu.inspectorDecision?.inspectorAuthorized);
+      document.getElementById('portal6eDecisionCard').innerHTML = `
+        <div class="text-xs font-bold text-indigo-700">Élève : ${stu.username}</div>
+        <div class="text-3xl font-black text-indigo-950">CEB : ${stu.ceb?.decision || 'Non publiée'}</div>
+        <div class="text-xs text-slate-500">Date : ${stu.ceb?.date || '—'} • Double autorisation : ${dualAuthOk ? 'Accordée ✓' : 'En attente'}</div>
+      `;
+    }
+
+    function printCebSheet() {
+      const stu = state.students.find((s) => s.id === (document.getElementById('parentStudentSelect')?.value || 'stu-1')) || state.students[0];
+      document.getElementById('printCebSheet').innerHTML = `
+        <div class="flex items-center gap-3 border-b-2 border-indigo-800 pb-4">
+          <img src="${LOGO_SRC}" alt="Logo" class="w-16 h-16 object-contain" onerror="applyLogoFallback(this)" />
+          <div><h1 class="text-2xl font-black text-indigo-950">Attestation CEB — 6e primaire</h1><div class="text-xs">${stu.username}</div></div>
+        </div>
+        <div class="text-4xl font-black text-center py-6">${stu.ceb?.decision || 'En attente'}</div>
+      `;
+      const sheet = document.getElementById('printCebSheet');
+      sheet.classList.add('active-print');
+      window.print();
+      sheet.classList.remove('active-print');
+    }
+
+    /* Admin */
+    function unlockAdmin() {
+      if (document.getElementById('adminPinInput').value.trim() === ADMIN_PIN) {
+        state.adminUnlocked = true;
+        saveState();
+        renderAll();
+        showToast('Admin déverrouillé.');
+      } else {
+        showToast('PIN incorrect.', 'error');
+      }
+    }
+    function switchAdminSection(sec) {
+      document.querySelectorAll('.admin-sec').forEach((el) => el.classList.add('hidden'));
+      document.getElementById('admin-sec-' + sec).classList.remove('hidden');
+      renderAdmin();
+    }
+    function markAllAdminNotificationsRead() {
+      state.adminNotifications.forEach((n) => { n.read = true; });
+      saveState();
+      renderAll();
+    }
+    function applySanctionToNotif(notifId, sanction) {
+      const n = state.adminNotifications.find((x) => x.id === notifId);
+      if (!n) return;
+      n.sanctionApplied = sanction;
+      n.read = true;
+      const stu = state.students.find((s) => s.id === n.studentId);
+      if (stu) {
+        if (sanction.includes('Retenue')) stu.detentions.push({ date: new Date().toLocaleDateString('fr-BE'), motif: sanction });
+        if (sanction.includes('Annulation')) stu.exclusions.push({ date: new Date().toLocaleDateString('fr-BE'), motif: sanction });
+        dispatchEmail({ to: stu.email, guardianTo: stu.guardianEmail, studentId: stu.id, subject: `Décision Pichu Guide : ${sanction}`, body: `${n.title}\nSanction appliquée : ${sanction}` });
+      }
+      saveState();
+      renderAll();
+      showToast(`Sanction appliquée : ${sanction}`);
+    }
+
+    function renderAdminBulletins() {
+      const sSel = document.getElementById('bulletinStudentSelect');
+      const gSubj = document.getElementById('gradeSubjectInput');
+      const cur = sSel.value;
+      sSel.innerHTML = state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      if (cur && state.students.some((s) => s.id === cur)) sSel.value = cur;
+      if (!gSubj.innerHTML) gSubj.innerHTML = FWB_SUBJECTS.map((m) => `<option value="${m}">${m}</option>`).join('');
+      const stu = state.students.find((s) => s.id === sSel.value) || state.students[0];
+      const pName = document.getElementById('bulletinPeriodSelect').value;
+      const pObj = stu.periods[pName];
+      document.getElementById('bulletinReleaseDateInput').value = pObj.releaseDate || '';
+      document.getElementById('adminBulletinGradesList').innerHTML = (pObj.grades || []).map((g) =>
+        `<div class="flex justify-between rounded-xl border p-3 text-sm"><span><strong>${g.subject}</strong> — ${g.title}</span><strong>${g.score}/${g.maxScore}</strong></div>`
+      ).join('') || '<div class="text-xs text-slate-500">Aucune note.</div>';
+    }
+    function saveBulletinMeta() {
+      const stu = state.students.find((s) => s.id === document.getElementById('bulletinStudentSelect').value);
+      const pName = document.getElementById('bulletinPeriodSelect').value;
+      if (stu) { stu.periods[pName].releaseDate = document.getElementById('bulletinReleaseDateInput').value; saveState(); }
+    }
+    function handleAddGrade(e) {
+      e.preventDefault();
+      const stu = state.students.find((s) => s.id === document.getElementById('bulletinStudentSelect').value);
+      const pName = document.getElementById('bulletinPeriodSelect').value;
+      stu.periods[pName].grades.push({
+        subject: document.getElementById('gradeSubjectInput').value,
+        title: document.getElementById('gradeTitleInput').value.trim(),
+        score: Number(document.getElementById('gradeScoreInput').value),
+        maxScore: Number(document.getElementById('gradeMaxInput').value) || 20
+      });
+      e.target.reset();
+      saveState();
+      renderAll();
+    }
+
+    function addMsfQuestion(type) {
+      state.msfDraft.questions.push({ id: 'dq-' + Date.now(), type, prompt: 'Nouvelle question', options: ['Option A', 'Option B'], correctIndex: 0 });
+      saveState();
+      renderAdmin();
+    }
+    function publishMsfEvaluation() {
+      const ev = {
+        id: 'form-' + Date.now(),
+        title: state.msfDraft.title || 'Évaluation FWB',
+        subject: state.msfDraft.subject,
+        maxScore: state.msfDraft.maxScore,
+        authorizedByAdmin: true,
+        questions: JSON.parse(JSON.stringify(state.msfDraft.questions))
+      };
+      state.formEvals.unshift(ev);
+      state.students.forEach((stu) => {
+        dispatchEmail({
+          to: stu.email,
+          guardianTo: stu.guardianEmail,
+          studentId: stu.id,
+          subject: `Nouvelle évaluation à étudier : ${ev.title}`,
+          body: `Bonjour ${stu.username},\nUne nouvelle évaluation (${ev.subject}) est programmée : ${ev.title}. Consulte la Synthèse Pichu Guide.`
+        });
+      });
+      saveState();
+      renderAll();
+      showToast('Évaluation publiée et courriels automatiques envoyés.');
+    }
+    function generatePdfFallbackQuiz() { addMsfQuestion('choice'); const b = document.getElementById('msfExtraBox'); b.classList.remove('hidden'); b.textContent = 'Repli local PDF actif : question ajoutée.'; }
+    function toggleFormsQr() { const b = document.getElementById('msfExtraBox'); b.classList.toggle('hidden'); b.textContent = `QR Code : ${state.visitorCode}`; }
+    function requestFormsAuthorization() { const b = document.getElementById('msfExtraBox'); b.classList.remove('hidden'); b.textContent = 'Autorisation Admin validée.'; }
+
+    function renderReminderRecipients() {
+      const cfg = state.autoReminderConfig || { enabled: true, daysBefore: 3, lastRun: '' };
+      const toggle = document.getElementById('autoReminderEnabledToggle');
+      const daysSel = document.getElementById('autoReminderDaysSelect');
+      const lastRunEl = document.getElementById('autoReminderLastRun');
+      if (toggle) toggle.checked = !!cfg.enabled;
+      if (daysSel) daysSel.value = String(cfg.daysBefore || 3);
+      if (lastRunEl) lastRunEl.textContent = cfg.lastRun ? `Dernière passe : ${cfg.lastRun}` : 'Jamais exécutée';
+
+      const sel = document.getElementById('reminderEvalSelect');
+      if (!sel.innerHTML) sel.innerHTML = state.journalEvaluations.map((ev) => `<option value="${ev.id}">${ev.date} — ${ev.title}</option>`).join('');
+      const ev = state.journalEvaluations.find((e) => e.id === sel.value) || state.journalEvaluations[0];
+      if (!ev) return;
+      document.getElementById('reminderRecipientsList').innerHTML = state.students.map((s) => {
+        const checked = (ev.assignedStudentIds || []).includes(s.id);
+        return `<label class="flex items-center gap-2 rounded-xl border bg-white p-2.5 text-xs font-semibold"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleReminderAssignment('${ev.id}','${s.id}',this.checked)" /><span>${s.username}</span></label>`;
+      }).join('');
+      const names = state.students.filter((s) => (ev.assignedStudentIds || []).includes(s.id)).map((s) => s.username);
+      document.getElementById('reminderPreviewBox').textContent = `Destinataires exclusifs : ${names.length ? names.join(', ') : 'Aucun'}`;
+    }
+
+    function saveAutoReminderConfig() {
+      state.autoReminderConfig = {
+        ...state.autoReminderConfig,
+        enabled: !!document.getElementById('autoReminderEnabledToggle')?.checked,
+        daysBefore: Number(document.getElementById('autoReminderDaysSelect')?.value) || 3
+      };
+      saveState();
+      renderReminderRecipients();
+      showToast('Configuration des rappels automatiques Pichu Guide enregistrée.');
+    }
+
+    function runPichuGuideAutoReminders(manual = false) {
+      const cfg = state.autoReminderConfig || { enabled: true, daysBefore: 3, sentKeys: [] };
+      if (!manual && !cfg.enabled) return;
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const windowMs = (Number(cfg.daysBefore) || 3) * 86400000;
+      let sentCount = 0;
+
+      state.journalEvaluations.forEach((ev) => {
+        const evTime = new Date((ev.date || '') + 'T00:00:00').getTime();
+        const isUpcoming = manual || (!isNaN(evTime) && evTime >= todayMidnight && evTime - todayMidnight <= windowMs);
+        if (!isUpcoming) return;
+        const targets = state.students.filter((s) => (ev.assignedStudentIds || []).includes(s.id));
+        targets.forEach((stu) => {
+          const key = `${ev.id}::${stu.id}::${cfg.daysBefore}`;
+          if (!manual && (cfg.sentKeys || []).includes(key)) return;
+          const body = `Pichu Guide — Rappel d'étude : « ${ev.title} » (${ev.subject}) prévue le ${ev.date}. Pense à réviser dans l'onglet Synthèse.`;
+          stu.reminders.unshift({ id: 'auto-rem-' + Date.now() + '-' + stu.id, evalTitle: ev.title, date: ev.date, body });
+          dispatchEmail({ to: stu.email, guardianTo: stu.guardianEmail, studentId: stu.id, subject: `Rappel Pichu Guide : ${ev.title}`, body, tag: 'Rappel auto' });
+          if (!(cfg.sentKeys || []).includes(key)) cfg.sentKeys.push(key);
+          sentCount++;
+        });
+      });
+
+      cfg.lastRun = new Date().toLocaleString('fr-BE');
+      state.autoReminderConfig = cfg;
+      saveState();
+      renderAll();
+      if (manual) {
+        showToast(sentCount ? `Pichu Guide a envoyé ${sentCount} rappel(s) d'étude.` : 'Aucun élève assigné trouvé pour les évaluations.');
+      }
+    }
+
+    function setAntiCheatPower(power) {
+      const defaults = {
+        doux: { threshold: 3, blockCopy: false, autoDetention: false },
+        standard: { threshold: 2, blockCopy: false, autoDetention: false },
+        strict: { threshold: 2, blockCopy: true, autoDetention: false },
+        ultra: { threshold: 1, blockCopy: true, autoDetention: true }
+      };
+      const preset = defaults[power] || defaults.standard;
+      state.antiCheatConfig = { power, ...preset };
+      saveState();
+      renderAntiCheatAdmin();
+      showToast(`Puissance Anti-triche Pichu Guide réglée sur ${power.toUpperCase()}.`);
+    }
+
+    function saveAntiCheatConfig() {
+      state.antiCheatConfig = {
+        power: state.antiCheatConfig?.power || 'standard',
+        threshold: Math.max(1, Number(document.getElementById('antiCheatThresholdInput')?.value) || 2),
+        blockCopy: !!document.getElementById('antiCheatBlockCopyToggle')?.checked,
+        autoDetention: !!document.getElementById('antiCheatAutoDetentionToggle')?.checked
+      };
+      saveState();
+      renderAntiCheatAdmin();
+    }
+
+    function renderAntiCheatAdmin() {
+      const cfg = state.antiCheatConfig || { power: 'standard', threshold: 2, blockCopy: false, autoDetention: false };
+      const badge = document.getElementById('antiCheatPowerBadge');
+      if (badge) badge.textContent = `Puissance active : ${cfg.power.toUpperCase()}`;
+      document.querySelectorAll('[data-power-btn]').forEach((btn) => {
+        const active = btn.getAttribute('data-power-btn') === cfg.power;
+        btn.className = 'rounded-2xl border p-4 text-left transition ' +
+          (active ? 'border-rose-600 bg-rose-50 ring-2 ring-rose-300' : 'border-slate-200 bg-white hover:bg-slate-50');
+      });
+      const th = document.getElementById('antiCheatThresholdInput');
+      const bc = document.getElementById('antiCheatBlockCopyToggle');
+      const ad = document.getElementById('antiCheatAutoDetentionToggle');
+      if (th) th.value = String(cfg.threshold);
+      if (bc) bc.checked = !!cfg.blockCopy;
+      if (ad) ad.checked = !!cfg.autoDetention;
+    }
+    function toggleReminderAssignment(evalId, stuId, checked) {
+      const ev = state.journalEvaluations.find((e) => e.id === evalId);
+      if (!ev) return;
+      ev.assignedStudentIds = ev.assignedStudentIds || [];
+      if (checked && !ev.assignedStudentIds.includes(stuId)) ev.assignedStudentIds.push(stuId);
+      if (!checked) ev.assignedStudentIds = ev.assignedStudentIds.filter((id) => id !== stuId);
+      saveState();
+      renderReminderRecipients();
+    }
+    function sendTargetedReminders() {
+      const ev = state.journalEvaluations.find((e) => e.id === document.getElementById('reminderEvalSelect').value);
+      const note = document.getElementById('reminderCustomNote').value.trim();
+      const targets = state.students.filter((s) => (ev?.assignedStudentIds || []).includes(s.id));
+      if (!targets.length) return showToast('Aucun élève assigné.', 'error');
+      targets.forEach((stu) => {
+        const body = `Rappel : ${ev.title} (${ev.date}). ${note}`;
+        stu.reminders.unshift({ id: 'rem-' + Date.now() + '-' + stu.id, evalTitle: ev.title, date: ev.date, body });
+        dispatchEmail({ to: stu.email, guardianTo: stu.guardianEmail, studentId: stu.id, subject: `Rappel : ${ev.title}`, body });
+      });
+      saveState();
+      renderAll();
+      showToast(`Rappels envoyés à ${targets.length} élève(s).`);
+    }
+
+    function handleAddRetard(e) {
+      e.preventDefault();
+      const stu = state.students.find((s) => s.id === document.getElementById('retardStudentSelect').value);
+      const excused = document.getElementById('retardExcusedSelect').value === 'true';
+      stu.retards.push({ date: new Date().toLocaleDateString('fr-BE'), excused, reason: document.getElementById('retardReasonInput').value.trim() || 'Retard' });
+      if (stu.retards.filter((r) => !r.excused).length >= 3) {
+        stu.detentions.push({ date: new Date().toLocaleDateString('fr-BE'), motif: 'Escalade automatique ≥ 3 retards' });
+      }
+      e.target.reset();
+      saveState();
+      renderAll();
+    }
+
+    function toggleSimulateJuly10(checked) { state.simulateJuly10 = checked; saveState(); renderAll(); }
+    function loadCebForm() {
+      const stu = state.students.find((s) => s.id === document.getElementById('cebStudentSelect').value) || state.students[0];
+      document.getElementById('cebDecisionSelect').value = stu.ceb?.decision || 'AOA';
+      document.getElementById('cebDateInput').value = stu.ceb?.date || new Date().toISOString().slice(0, 10);
+    }
+    function saveCebDecision() {
+      const stu = state.students.find((s) => s.id === document.getElementById('cebStudentSelect').value);
+      stu.ceb = { decision: document.getElementById('cebDecisionSelect').value, date: document.getElementById('cebDateInput').value };
+      dispatchEmail({ to: stu.email, guardianTo: stu.guardianEmail, studentId: stu.id, subject: `CEB : ${stu.ceb.decision}`, body: `Décision officielle CEB : ${stu.ceb.decision}` });
+      saveState();
+      renderAll();
+      showToast('Décision CEB enregistrée.');
+    }
+
+    function renderAdmin() {
+      document.getElementById('lastUpdatedLabel').textContent = 'Cycle ' + new Date().getFullYear();
+      const unlocked = state.adminUnlocked;
+      document.getElementById('adminLockCard').classList.toggle('hidden', unlocked);
+      document.getElementById('adminDashboard').classList.toggle('hidden', !unlocked);
+      if (!unlocked) return;
+
+      document.getElementById('adminNotificationsList').innerHTML = state.adminNotifications.length
+        ? state.adminNotifications.map((n) => `
+            <div class="rounded-xl border p-3.5 text-xs space-y-2 ${n.read ? 'bg-slate-50 border-slate-200' : 'bg-rose-50/70 border-rose-300'}">
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-sm">${n.title}</strong>
+                <span class="text-slate-500">${n.date}</span>
+              </div>
+              <div>${n.detail}</div>
+              ${n.recommendedSanction ? `
+                <div class="rounded-lg bg-white border border-rose-200 p-2.5 space-y-1.5">
+                  <div><strong>Sanction recommandée Pichu Guide :</strong> <span class="text-rose-800 font-bold">${n.recommendedSanction}</span></div>
+                  ${n.sanctionApplied
+                    ? `<div class="text-emerald-700 font-bold">Appliquée : ${n.sanctionApplied}</div>`
+                    : `<div class="flex flex-wrap gap-1.5">${(n.options || []).map((opt) => `<button type="button" onclick="applySanctionToNotif('${n.id}','${opt.replace(/'/g, "\\'")}')" class="rounded-lg bg-slate-900 text-white px-2.5 py-1 text-[11px] font-semibold">${opt}</button>`).join('')}</div>`
+                  }
+                </div>
+              ` : ''}
+            </div>
+          `).join('')
+        : '<div class="text-xs text-slate-500">Aucune notification.</div>';
+
+      document.getElementById('pendingRegistrationsList').innerHTML = state.pendingRegistrations.length
+        ? state.pendingRegistrations.map((p) => `<div class="flex justify-between items-center rounded-xl bg-amber-50 border p-3 text-xs"><span><strong>${p.username}</strong> (${p.email})</span><button type="button" onclick="approveRegistration('${p.id}')" class="rounded-lg bg-emerald-600 text-white font-bold px-3 py-1.5">Approuver</button></div>`).join('')
+        : '<div class="text-xs text-slate-500">Aucune demande en attente.</div>';
+
+      document.getElementById('adminStudentsList').innerHTML = state.students.map((s) =>
+        `<div class="flex justify-between rounded-xl border p-3"><span><strong>${s.username}</strong> • ${s.email}</span><span class="font-mono text-xs">${s.accessCode}</span></div>`
+      ).join('');
+
+      const mSel = document.getElementById('msfSubjectSelect');
+      if (!mSel.innerHTML) mSel.innerHTML = FWB_SUBJECTS.map((m) => `<option value="${m}">${m}</option>`).join('');
+      document.getElementById('msfTitleInput').value = state.msfDraft.title;
+      document.getElementById('msfQuestionsBuilder').innerHTML = (state.msfDraft.questions || []).map((q, i) =>
+        `<div class="rounded-xl border bg-slate-50 p-3 text-xs"><input type="text" value="${q.prompt}" oninput="state.msfDraft.questions[${i}].prompt=this.value;saveState();" class="w-full rounded-lg border bg-white px-2.5 py-1.5" /></div>`
+      ).join('');
+
+      renderAdminBulletins();
+      renderReminderRecipients();
+      renderAntiCheatAdmin();
+      document.getElementById('retardStudentSelect').innerHTML = state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      document.getElementById('adminRetardsList').innerHTML = state.students.map((s) =>
+        `<div class="rounded-xl border p-3 flex justify-between"><span><strong>${s.username}</strong> — ${s.retards.length} retard(s)</span><span class="text-xs font-bold text-red-700">${s.detentions.length} retenue(s)</span></div>`
+      ).join('');
+
+      document.getElementById('simulateJuly10Toggle').checked = !!state.simulateJuly10;
+      document.getElementById('july6LockStatus').textContent = new Date() >= new Date(new Date().getFullYear(), 6, 6)
+        ? 'Verrou du 6 juillet levé.'
+        : '🔒 Décision de fin d’année verrouillée jusqu’au 6 juillet.';
+      const cebSel = document.getElementById('cebStudentSelect');
+      const curCeb = cebSel.value;
+      cebSel.innerHTML = state.students.map((s) => `<option value="${s.id}">${s.username}</option>`).join('');
+      if (curCeb && state.students.some((s) => s.id === curCeb)) cebSel.value = curCeb;
+      loadCebForm();
+
+      document.getElementById('adminOutboxList').innerHTML = state.outbox.length
+        ? state.outbox.map((m) => `<div class="rounded-xl border p-3 flex justify-between items-center text-xs"><div><strong>${m.subject}</strong> — ${m.to}</div><button type="button" onclick='openEmailModal(${JSON.stringify(m).replace(/'/g, "&apos;")})' class="rounded-lg bg-slate-900 text-white px-3 py-1.5">Aperçu</button></div>`).join('')
+        : '<div class="text-xs text-slate-500">Outbox vide.</div>';
+    }
+
+    function renderAll() {
+      renderNav();
+      renderGuide();
+      renderSynthese();
+      renderDevoirs();
+      renderEvaluations();
+      renderBulletinsTab();
+      renderHistoryTab();
+      renderVieClasse();
+      renderInspectorSection();
+      renderPortal6e();
+      renderAdmin();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      runPichuGuideAutoReminders(false);
+      switchTab(state.activeTab || 'accueil');
+    });
+  </script>
+</body>
+</html>
